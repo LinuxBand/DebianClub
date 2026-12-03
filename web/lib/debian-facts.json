@@ -1,6 +1,6 @@
 {
   "comment": "Single source of truth for Debian release facts. Updated by web/scripts/sync-debian-facts.mjs; verified by web/scripts/debian-facts-check.mjs and web/scripts/content-freshness-check.mjs.",
-  "generatedAt": "2026-11-26",
+  "generatedAt": "2026-12-03",
   "reviewDate": "2026-11-21",
   "reviewDueDate": "2027-02-19",
   "sources": {
@@ -131,17 +131,17 @@
     }
   ],
   "cloud": {
-    "generatedAt": "2026-11-26",
+    "generatedAt": "2026-12-03",
     "stable": {
       "suite": "trixie",
-      "build": "20261123-2671",
-      "buildDate": "2026-11-23",
+      "build": "20261130-2678",
+      "buildDate": "2026-11-30",
       "metadataUrl": "https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-amd64.json"
     },
     "oldstable": {
       "suite": "bookworm",
-      "build": "20261117-2665",
-      "buildDate": "2026-11-17",
+      "build": "20261130-2678",
+      "buildDate": "2026-11-30",
       "metadataUrl": "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-generic-amd64.json"
     },
     "oldoldstable": {
@@ -153,8 +153,8 @@
     },
     "testing": {
       "suite": "forky",
-      "build": "20261126-2674",
-      "buildDate": "2026-11-26",
+      "build": "20261203-2681",
+      "buildDate": "2026-12-03",
       "metadataUrl": "https://cloud.debian.org/images/cloud/forky/daily/latest/debian-14-generic-amd64-daily.json"
     },
     "docker": {

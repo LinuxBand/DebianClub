@@ -1,6 +1,6 @@
 {
   "comment": "Single source of truth for Debian release facts. Updated by web/scripts/sync-debian-facts.mjs; verified by web/scripts/debian-facts-check.mjs and web/scripts/content-freshness-check.mjs.",
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-17",
   "reviewDate": "2026-11-21",
   "reviewDueDate": "2027-02-19",
   "sources": {
@@ -131,7 +131,7 @@
     }
   ],
   "cloud": {
-    "generatedAt": "2026-12-16",
+    "generatedAt": "2026-12-17",
     "stable": {
       "suite": "trixie",
       "build": "20261209-2687",
@@ -153,8 +153,8 @@
     },
     "testing": {
       "suite": "forky",
-      "build": "20261215-2693",
-      "buildDate": "2026-12-15",
+      "build": "20261217-2695",
+      "buildDate": "2026-12-17",
       "metadataUrl": "https://cloud.debian.org/images/cloud/forky/daily/latest/debian-14-generic-amd64-daily.json"
     },
     "docker": {

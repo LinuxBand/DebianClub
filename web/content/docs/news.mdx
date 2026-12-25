@@ -9,6 +9,19 @@ description: "Debian 项目近期更新、社区活动和版本发布动态"
 
 ### 版本更新
 
+#### Debian 14（Forky）冻结排期公布与默认视觉主题社区投票（2026-12-15）
+
+2026 年 12 月 15 日，Release Team 正式公布了 **Debian 14（Forky）** 的冻结时间表与后续代号规划，同时 Forky 默认视觉主题开启社区公开投票：
+
+- **Forky 冻结排期**：**2027-03-15** 过渡与工具链冻结（Transition and Toolchain Freeze）、**2027-04-15** 软冻结（Soft Freeze）、**2027-05-15** 硬冻结（Hard Freeze — 关键包与无 autopkgtests 包）；完全冻结（Full Freeze）日期 **TBA**。
+- **后续版本代号**：同一公告确认，继 Debian 15 **Duke** 之后，**Debian 16 代号确定为 Gabby**。
+- **视觉主题投票**：作品投稿已于 **2026-11-26** 截止（[作品汇总](https://wiki.debian.org/DebianDesktop/Artwork/Forky)），社区公开投票已在 [surveys.debian.net](https://surveys.debian.net/) 开启，截止 **2026-12-31 23:59 UTC**。
+
+- [冻结排期公告（debian-devel-announce）](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)
+- [Forky 冻结策略](https://release.debian.org/forky/freeze_policy.html)
+- [视觉主题投票公告（debian-devel-announce）](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)
+- [Debian 14（Forky）专题页](/debian-14)
+
 #### Debian 13.8 发布（2026-11-21）
 
 Debian 13.8 已于 **2026-11-21** 正式发布，这是 Debian 13（Trixie）的第八个点更新，以安全修复和严重问题修正为主。
@@ -48,7 +61,7 @@ DebConf26 已于 2026 年 7 月 25 日在阿根廷 Santa Fe 闭幕。来自 35 �
 - **Debian 12.15**：旧稳定版（oldstable，Bookworm）例行点更新，也是常规安全支持期内的最后一个点更新
 
 - [Debian 发布信息](https://www.debian.org/releases/)
-- [下载 Debian 13.6](/download)
+- [下载最新 Debian 13（当前 13.8）](/download)
 
 #### Debian 12（Bookworm）已进入 LTS 阶段（2026-07-12）
 
@@ -67,14 +80,14 @@ Debian 12（Bookworm）的常规安全支持已于 **2026 年 7 月 12 日** 结
 - **Debian 12.14**：旧稳定版（oldstable，Bookworm）例行点更新
 
 - [官方公告](https://www.debian.org/News/2026/2026051602)
-- [下载 Debian 13.5](/download)
+- [下载最新 Debian 13（当前 13.8）](/download)
 
 #### Debian 13.4 发布（2026-03-14）
 
 Debian 13（Trixie）发布了第四个点更新 **13.4**。此次更新重点包括安全修复和严重问题修正，同时同步更新了安装镜像。
 
 - [官方公告](https://www.debian.org/News/2026/20260314)
-- [下载 Debian 13.4](/download)
+- [下载最新 Debian 13（当前 13.8）](/download)
 
 #### Debian 13.3 与 12.13 发布（2026-01-10）
 
@@ -169,12 +182,13 @@ Debian 持续吸纳新成员：
 - 2025 年 11–12 月新增 Debian Developers / Maintainers（[公告](https://bits.debian.org/2026/01/new-developers-2026-01.html)）
 - 2026 年 1–2 月新增名单（[公告](https://bits.debian.org/2026/03/new-developers-2026-03.html)）
 - 2026 年 7–8 月新增名单（2026-09-07 公告）：新 Debian Developer **Nicolas Peugnet (nicolasp)**；新增 Debian Maintainers：Antoine Lassagne、Ivan Hu、Jesse Rhodes、Haolin Xue、Léo Haf、Rony João de Sousa、Luke Yasuda、Darshaka Pathirana（[公告](https://bits.debian.org/2026/09/new-developers-2026-09.html)）
+- 2026 年 9–10 月新增名单（2026-11-13 公告）：新 Debian Developers 包括 **Matheus Polkorny (polkorny)**、**Michael Stehmann (oldmike)**、**Thiago Pezzo (tco)**、**Alper Nebi Yasak (alpernebbi)**、**Liang Guo (guoliang)**、**Nicolas Schodet (nschodet)**、**Han Gao (revy)** 等（[中文公告](https://bits.debian.org/2026/11/new-developers-2026-11-zh-CN.html)）
 
 ---
 
 ### 安全维护
 
-Debian 安全团队持续发布 DSA（Debian Security Advisory）和 DLA（Debian LTS Advisory）公告。截至 2026-11-21，近期公告涉及 ghostscript、vlc、php8.4、chromium、libreoffice、nginx、xorg-server、network-manager、firefox-esr、thunderbird、linux 等；最新编号包括 DSA-6516-1（ghostscript）、DSA-6515-1（vlc）、DSA-6514-1（php8.4）、DSA-6513-1（chromium）、DSA-6501-1（firefox-esr）以及 DLA-4796-1（evolution-data-server）、DLA-4795-1（openssl）、DLA-4790-1（chromium）。
+Debian 安全团队持续发布 DSA（Debian Security Advisory）和 DLA（Debian LTS Advisory）公告。截至 **2026-12-24**，近期最新 DSA 包括 **DSA-6732-1**（haproxy）、**DSA-6731-1**（spip）、**DSA-6728-1**（webkit2gtk）、**DSA-6727-1/-2**（sudo）、**DSA-6724-1**（symfony）；此前 11 月的公告还涉及 ghostscript、vlc、php8.4、chromium、libreoffice、nginx、xorg-server、network-manager、firefox-esr、thunderbird、linux 等（如 DSA-6516-1（ghostscript）、DSA-6515-1（vlc）、DSA-6514-1（php8.4）、DSA-6513-1（chromium）、DSA-6501-1（firefox-esr）以及 DLA-4796-1（evolution-data-server）、DLA-4795-1（openssl）、DLA-4790-1（chromium））。
 
 - stable（Debian 13）由安全团队正常维护
 - Debian 12（Bookworm）已于 2026-07-12 起转由 LTS 团队维护；Debian 11（Bullseye）的 LTS 支持已于 2026-08-31 结束，Debian 不再提供安全更新；部分包由第三方 ELTS 支持至 2031-06-30，仍在运行的系统应尽快迁移或下线

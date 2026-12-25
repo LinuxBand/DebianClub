@@ -9,6 +9,19 @@ description: "Debian プロジェクトの最近の更新、コミュニティ�
 
 ### バージョンリリース
 
+#### Debian 14（Forky）フリーズ日程発表とデフォルトテーマ投票開始（2026-12-15）
+
+2026 年 12 月 15 日、Release Team は **Debian 14（Forky）** の公式フリーズ日程と今後のコードネームを発表し、あわせてデフォルトビジュアルテーマのコミュニティ公開投票を開始しました。
+
+- **Forky フリーズ日程**：**2027-03-15** Transition and Toolchain Freeze、**2027-04-15** Soft Freeze、**2027-05-15** Hard Freeze（重要パッケージおよび autopkgtests のないパッケージ）、Full Freeze は **TBA**。
+- **今後のコードネーム**：同じアナウンスで Debian 15 **Duke** に続く **Debian 16 のコードネームが Gabby** であることが確認されました。
+- **テーマ投票**：作品募集は **2026-11-26** に締め切られ（[作品一覧](https://wiki.debian.org/DebianDesktop/Artwork/Forky)）、[surveys.debian.net](https://surveys.debian.net/) で **2026-12-31 23:59 UTC** まで公開投票を実施中です。
+
+- [フリーズ日程アナウンス（debian-devel-announce）](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)
+- [Forky フリーズポリシー](https://release.debian.org/forky/freeze_policy.html)
+- [テーマ投票アナウンス（debian-devel-announce）](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)
+- [Debian 14（Forky）特集ページ](/ja/debian-14)
+
 #### Debian 13.8 リリース（2026-11-21）
 
 Debian 13.8 は **2026-11-21** にリリースされました。Debian 13（Trixie）の 8 回目のポイントリリースで、セキュリティ修正と重大なバグ修正が含まれます。
@@ -48,7 +61,7 @@ DebConf26 は 2026 年 7 月 25 日にアルゼンチン・Santa Fe で閉幕し
 - **Debian 12.15**：旧安定版（oldstable、Bookworm）の定例ポイントリリースで、通常セキュリティサポート期間内の最後のポイントリリースです
 
 - [Debian リリース情報](https://www.debian.org/releases/)
-- [Debian 13.6 をダウンロード](/ja/download)
+- [最新の Debian 13（現在 13.8）をダウンロード](/ja/download)
 
 #### Debian 12（Bookworm）が LTS フェーズに移行しました（2026-07-12）
 
@@ -67,14 +80,14 @@ Debian 12（Bookworm）のセキュリティチームによる通常のセキュ
 - **Debian 12.14**：旧安定版（oldstable、Bookworm）の定例ポイントリリース
 
 - [公式アナウンス](https://www.debian.org/News/2026/2026051602)
-- [Debian 13.5 をダウンロード](/ja/download)
+- [最新の Debian 13（現在 13.8）をダウンロード](/ja/download)
 
 #### Debian 13.4 リリース（2026-03-14）
 
 Debian 13 (Trixie) の 4 番目のポイントアップデート **13.4** がリリースされました。このアップデートはセキュリティ修正と重要なバグ修正を中心とし、更新されたインストールイメージも提供されます。
 
 - [公式アナウンス](https://www.debian.org/News/2026/20260314)
-- [Debian 13.4 をダウンロード](/ja/download)
+- [最新の Debian 13（現在 13.8）をダウンロード](/ja/download)
 
 #### Debian 13.3 および 12.13 リリース（2026-01-10）
 
@@ -169,12 +182,13 @@ Debian は引き続き新メンバーを歓迎しています：
 - 2025 年 11〜12 月の新 Debian 開発者/メンテナー（[アナウンス](https://bits.debian.org/2026/01/new-developers-2026-01.html)）
 - 2026 年 1〜2 月の新メンバー（[アナウンス](https://bits.debian.org/2026/03/new-developers-2026-03.html)）
 - 2026 年 7〜8 月（2026-09-07 発表）：新しい Debian 開発者 **Nicolas Peugnet (nicolasp)**、新しい Debian メンテナー：Antoine Lassagne、Ivan Hu、Jesse Rhodes、Haolin Xue、Léo Haf、Rony João de Sousa、Luke Yasuda、Darshaka Pathirana（[アナウンス](https://bits.debian.org/2026/09/new-developers-2026-09.html)）
+- 2026 年 9〜10 月（2026-11-13 発表）：新しい Debian 開発者として **Matheus Polkorny (polkorny)**、**Michael Stehmann (oldmike)**、**Thiago Pezzo (tco)**、**Alper Nebi Yasak (alpernebbi)**、**Liang Guo (guoliang)**、**Nicolas Schodet (nschodet)**、**Han Gao (revy)** などが加入（[アナウンス](https://bits.debian.org/2026/11/new-developers-2026-11.html)）
 
 ---
 
 ### セキュリティメンテナンス
 
-Debian セキュリティチームは DSA（Debian セキュリティアドバイザリー）と DLA（Debian LTS アドバイザリー）の通知を継続的に公開しています。2026-11-21 時点では、最近の通知に ghostscript、vlc、php8.4、chromium、libreoffice、nginx、xorg-server、network-manager、firefox-esr、thunderbird、linux などが含まれます。最新の番号は DSA-6516-1（ghostscript）、DSA-6515-1（vlc）、DSA-6514-1（php8.4）、DSA-6513-1（chromium）、DSA-6501-1（firefox-esr）、および DLA-4796-1（evolution-data-server）、DLA-4795-1（openssl）、DLA-4790-1（chromium）です。
+Debian セキュリティチームは DSA（Debian セキュリティアドバイザリー）と DLA（Debian LTS アドバイザリー）の通知を継続的に公開しています。**2026-12-24** 時点では、最新の DSA に **DSA-6732-1**（haproxy）、**DSA-6731-1**（spip）、**DSA-6728-1**（webkit2gtk）、**DSA-6727-1/-2**（sudo）、**DSA-6724-1**（symfony）が含まれます。11 月以前の通知には ghostscript、vlc、php8.4、chromium、libreoffice、nginx、xorg-server、network-manager、firefox-esr、thunderbird、linux などがあります（例：DSA-6516-1（ghostscript）、DSA-6515-1（vlc）、DSA-6514-1（php8.4）、DSA-6513-1（chromium）、DSA-6501-1（firefox-esr）、および DLA-4796-1（evolution-data-server）、DLA-4795-1（openssl）、DLA-4790-1（chromium））。
 
 - 安定版（Debian 13）はセキュリティチームによってメンテナンスされています
 - Debian 12（Bookworm）は 2026-07-12 に LTS チームのメンテナンスへ移行しました。Debian 11（Bullseye）の LTS サポートは 2026-08-31 に終了しました。Debian によるセキュリティ更新は提供されず、一部のパッケージは ELTS で 2031-06-30 までサポートされます。まだ稼働しているシステムは直ちに移行または廃止を計画してください

@@ -5,9 +5,9 @@ description: "Últimas noticias sobre Debian 14 «Forky» — calendario de lanz
 
 ![Ilustración de Debian 14 (Forky)](/images/hero-forky.png)
 
-<Callout type="info" title="Acerca del próximo Debian">
+<Callout type="info" title="Estado actual (2026-12-25)">
 
-**Debian 14** tiene el nombre en clave de desarrollo **Forky** y se encuentra actualmente en la fase de **testing**, en desarrollo activo. Esta página resume el estado actual de Forky, la fecha de lanzamiento prevista y cómo probarlo de forma anticipada. La versión estable actual sigue siendo [Debian 13 (Trixie)](/es/versions).
+**Debian 14** tiene el nombre en clave de desarrollo **Forky** y se encuentra actualmente en la fase de **testing**, en desarrollo activo. El **2026-12-15**, el Release Team publicó el [calendario oficial de congelación de Forky](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html) (inicio el 2027-03-15) y confirmó **Gabby** como nombre en clave de Debian 16. La versión estable actual sigue siendo [Debian 13 (Trixie)](/es/versions).
 
 </Callout>
 
@@ -20,7 +20,9 @@ description: "Últimas noticias sobre Debian 14 «Forky» — calendario de lanz
 | **Estado actual** | testing (en desarrollo) |
 | **Rama testing abierta** | 2025-08-13 (poco después del lanzamiento de Trixie) |
 | **Núcleo actual** | Serie Linux 6.19 (09/2026, testing ya usa 6.19.10) |
-| **Lanzamiento previsto** | Alrededor de 2027 (sin fecha fija) |
+| **Calendario de congelación** | Anunciado el 2026-12-15: 2027-03-15 / 2027-04-15 / 2027-05-15 / TBA |
+| **Próximos nombres en clave** | Debian 15 **Duke**, Debian 16 **Gabby** |
+| **Lanzamiento previsto** | Alrededor de 2027 (congelación total y lanzamiento TBA) |
 | **Basado en** | Evolucionado a partir del código de Debian 13 (Trixie) |
 
 > ⚠️ Forky aún no se ha lanzado y **no es adecuado para producción**. La información siguiente cambiará a medida que avance el desarrollo.
@@ -42,11 +44,21 @@ Antes del lanzamiento oficial, Debian suele pasar por varias etapas de **congela
 3. **Hard freeze (congelación dura)** — solo se permiten correcciones de errores críticos
 4. **Full freeze (congelación total)** — estabilización final antes del lanzamiento
 
-Hasta ahora, Debian no ha anunciado fechas concretas de congelación ni de lanzamiento para Forky. Consulte la página oficial [release.debian.org](https://release.debian.org/) para lo más reciente.A partir de septiembre de 2026, Forky testing ya sigue la serie del núcleo Linux 6.19 (6.19.10); el calendario de congelación se espera aproximadamente un año antes del lanzamiento, siguiendo el ritmo de trixie.
+El **2026-12-15**, el Release Team publicó el calendario oficial de congelación de Forky (fuentes: [debian-devel-announce](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html), [política de congelación de Forky](https://release.debian.org/forky/freeze_policy.html)) y confirmó que, tras Debian 15 **Duke**, **Debian 16 llevará el nombre en clave Gabby**:
+
+| Fase | Fecha oficial | Descripción |
+|------|---------------|-------------|
+| Transition and Toolchain Freeze | **2027-03-15** | Congelación de transiciones y cadena de herramientas |
+| Soft Freeze | **2027-04-15** | No entran nuevos paquetes en testing |
+| Hard Freeze | **2027-05-15** | Paquetes clave y paquetes sin autopkgtests |
+| Full Freeze | **TBA** | Por anunciar |
+
+A partir de septiembre de 2026, Forky testing ya sigue la serie del núcleo Linux 6.19 (6.19.10). El plazo de envío de propuestas para el tema visual predeterminado cerró el **2026-11-26** (galería en [Debian Wiki](https://wiki.debian.org/DebianDesktop/Artwork/Forky)), y la votación pública de la comunidad está abierta en [surveys.debian.net](https://surveys.debian.net/) hasta el **2026-12-31 23:59 UTC** ([anuncio](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)).
 
 ## 🔍 Cómo seguir el progreso
 
 - **Estado del lanzamiento**: [release.debian.org](https://release.debian.org/)
+- **Política de congelación**: [Forky Freeze Policy](https://release.debian.org/forky/freeze_policy.html)
 - **Página oficial de información del lanzamiento**: [Información del lanzamiento de Debian «forky»](https://www.debian.org/releases/forky/)
 - **Borrador de las notas de lanzamiento**: [Notas de lanzamiento de Forky](https://www.debian.org/releases/forky/releasenotes)
 - **Errores críticos para el lanzamiento (RC)**: [Lista de errores críticos](https://bugs.debian.org/release-critical/)

@@ -20,7 +20,6 @@ Deployment connects the release readiness gates to the real launch path. DebianC
 Run from the repository root:
 
 ```bash
-. "$HOME/.nvm/nvm.sh"
 corepack pnpm --dir web types:check
 corepack pnpm --dir web build
 corepack pnpm --dir web release:check
@@ -60,7 +59,7 @@ The workflow only needs `contents: read` permission and does not publish. Actual
 | Path | Policy |
 |------|--------|
 | `/_next/static/*` | Long cache for content-hashed files |
-| `/api/search/*` | JSON Content-Type and moderate cache |
+| `/api/search/*` | JSON Content-Type and moderate cache (the client appends format query key `?v=2` to avoid stale pre-upgrade cache hits) |
 | `/og/docs/*`, `/images/*`, `/assets/*` | Daily cache for generated and static assets |
 
 Site-wide security headers should include at least `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy`. If the site later adds third-party scripts or embedded content, evaluate CSP separately instead of adding a strict CSP without mapping every resource source.

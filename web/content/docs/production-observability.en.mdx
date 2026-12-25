@@ -19,7 +19,6 @@ Production observability extends "the build passed" into "the deployed site stil
 ## Production Check Commands
 
 ```bash
-. "$HOME/.nvm/nvm.sh"
 SMOKE_BASE_URL=https://www.debian.club corepack pnpm --dir web smoke:check
 SMOKE_BASE_URL=https://www.debian.club corepack pnpm --dir web browser:check
 ```

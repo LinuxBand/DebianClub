@@ -8,7 +8,7 @@ verified: "2026-11-19"
 
 国内访问 `deb.debian.org` 速度很不稳定：实测只有 **15–56 KB/s**，换清华 TUNA 后达到 **25 MB/s**，apt 能快两三个数量级。
 
-Debian 13.6 安装器**默认写入传统一行式** `/etc/apt/sources.list`（`sources.list.d/` 为空）；deb822 的 `.sources` 是 APT 3.0 支持的**可选格式**，适合新配置或需要多 `Suites`/`Signed-By` 的场景。两种写法二选一，不要混用。
+Debian 13 安装器**默认写入传统一行式** `/etc/apt/sources.list`（`sources.list.d/` 为空）；deb822 的 `.sources` 是 APT 3.0 支持的**可选格式**，适合新配置或需要多 `Suites`/`Signed-By` 的场景。两种写法二选一，不要混用。
 
 ## 常用国内镜像
 
@@ -44,7 +44,7 @@ Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 
 安装器默认只启用 `main non-free-firmware`；需要 `contrib`/`non-free` 时再自行加上。
 
-## 方式二：传统 sources.list（13.6 安装器默认）
+## 方式二：传统 sources.list（Debian 13 安装器默认）
 
 编辑 `/etc/apt/sources.list`，替换为（以中科大为例）：
 

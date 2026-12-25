@@ -5,13 +5,13 @@ description: "The dedicated Debian 14 (Forky) page: current development status, 
 
 ![Debian 14 (Forky) illustration](/images/hero-forky.png)
 
-<Callout type="info" title="Current status (2026-11-21)">
+<Callout type="info" title="Current status (2026-12-25)">
 
-Debian 14 carries the codename **Forky** and is currently the **testing** development branch. As of September 2026, testing tracks the **Linux 6.19** kernel series; **freeze and release dates have not been announced**. The current stable release remains [Debian 13 (Trixie)](/en/versions). This page is updated as Debian publishes announcements.
+Debian 14 carries the codename **Forky** and is currently the **testing** development branch. As of September 2026, testing tracks the **Linux 6.19** kernel series. On **2026-12-15**, the Release Team officially published the [Forky freeze schedule](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html) (Transition and Toolchain Freeze starts 2027-03-15; Full Freeze and release dates remain TBA). The current stable release remains [Debian 13 (Trixie)](/en/versions). This page is updated as Debian publishes announcements.
 
 </Callout>
 
-> Version data checked on 2026-11-20 against [packages.debian.org/forky](https://packages.debian.org/forky/). testing moves fast; the archive is authoritative.
+> Status checked on 2026-12-25 (freeze announcement published 2026-12-15); component snapshot below reflects the 2026-11-20 / 2026-11-21 check against [packages.debian.org/forky](https://packages.debian.org/forky/) and the archive index. testing moves fast; the archive is authoritative.
 
 <ReleaseTimeline />
 
@@ -22,8 +22,10 @@ Debian 14 carries the codename **Forky** and is currently the **testing** develo
 | **Codename** | Forky (a Toy Story 4 character, per Debian's naming tradition) |
 | **Current phase** | testing: packages from unstable (Sid) migrate in automatically once they qualify |
 | **Kernel** | Linux 6.19 series (6.19.10+deb14 in testing since 2026-09) |
-| **Freeze schedule** | Not yet announced |
-| **Expected release** | Around 2027 (Debian ships roughly every two years; no fixed date) |
+| **Freeze schedule** | Announced 2026-12-15: 2027-03-15 Transition & Toolchain / 2027-04-15 Soft / 2027-05-15 Hard / TBA Full Freeze |
+| **Subsequent codenames** | Debian 15 **Duke**, Debian 16 **Gabby** (confirmed in the 2026-12-15 announcement) |
+| **Default artwork** | Submissions closed 2026-11-26; community voting open until 2026-12-31 23:59 UTC |
+| **Expected release** | Around 2027 (Full Freeze and release dates TBA) |
 | **Production advice** | Stay on [Debian 13](/en/download); never run testing in production |
 
 ## 🧭 Why "Forky"
@@ -39,11 +41,25 @@ Following Debian tradition, releases are named after Toy Story characters. On 20
 | 2025-07-19 | Release Team announces the Forky codename (Let's Fork(y)!) |
 | 2025-08-09 | Debian 13 (Trixie) released; testing continues as Forky |
 | 2026-09 | Linux 6.19.10+deb14 kernel lands in Forky testing |
+| 2026-11-26 | Forky default artwork submissions close ([artwork gallery](https://wiki.debian.org/DebianDesktop/Artwork/Forky)) |
+| 2026-12-15 | Release Team publishes Forky freeze schedule and confirms **Gabby** as Debian 16 codename ([announcement](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)) |
+| 2026-12 | Public community voting opens for default artwork, closing **2026-12-31 23:59 UTC** ([announcement](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)) |
 | 2026-11 – 2027-05 | Trixie point-release schedule (13.8–13.11), running in parallel with Forky development |
+
+### Official Forky freeze schedule (announced 2026-12-15)
+
+On December 15, 2026, the Release Team published Forky's official freeze timeline and policy (sources: [debian-devel-announce](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html), [Forky freeze policy](https://release.debian.org/forky/freeze_policy.html)). The same announcement confirmed that after Debian 15 **Duke**, **Debian 16 will be codenamed Gabby**.
+
+| Milestone | Official Forky date | Stage description |
+|-----------|---------------------|-------------------|
+| Transition and Toolchain Freeze | **2027-03-15** | Stops large library transitions and major toolchain changes |
+| Soft Freeze | **2027-04-15** | No new packages enter testing |
+| Hard Freeze | **2027-05-15** | Key packages and packages without autopkgtests require strict approval |
+| Full Freeze | **TBA** | Critical fixes only, until release |
 
 ### Reference: the Trixie freeze cadence
 
-Until Forky's freeze dates are published, Trixie's actual cadence is the best reference (source: the [DebianTrixie wiki](https://wiki.debian.org/DebianTrixie)). If Forky targets mid-2027, the equivalent milestones would fall roughly in the first half of 2027 — that is an estimate, and Release Team announcements always take precedence.
+For comparison with Trixie's actual cadence (source: the [DebianTrixie wiki](https://wiki.debian.org/DebianTrixie)), Forky's first three freeze milestones fall on the same month/day dates as Trixie's:
 
 | Milestone | Trixie actual date | Distance to release |
 |-----------|--------------------|---------------------|
@@ -57,10 +73,12 @@ What the stages mean: the transition freeze stops large library migrations; afte
 
 ## 🛰️ Progress Tracker
 
-> Reverse-chronological log of verifiable Forky / testing activity, updated as Debian publishes (last checked: **2026-11-21**). Sources: the deb.debian.org archive index, packages.debian.org, and sources.debian.org.
+> Reverse-chronological log of verifiable Forky / testing activity, updated as Debian publishes (last checked: **2026-12-25**; freeze announcement published **2026-12-15**, component snapshot retained from **2026-11-21**). Sources: the deb.debian.org archive index, packages.debian.org, and sources.debian.org.
 
 ### Recent developments
 
+- **2026-12-15: Forky freeze schedule published; Debian 16 codenamed Gabby** — the Release Team set Transition and Toolchain Freeze for `2027-03-15`, Soft Freeze for `2027-04-15`, Hard Freeze (key packages & packages without autopkgtests) for `2027-05-15`, and Full Freeze as `TBA`. The same announcement confirmed **Gabby** as the codename for **Debian 16** after Debian 15 **Duke** ([announcement](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html), [freeze policy](https://release.debian.org/forky/freeze_policy.html))
+- **2026-12: community voting open for Forky default artwork** — submissions closed on **2026-11-26** (entries collected on the [Debian Wiki](https://wiki.debian.org/DebianDesktop/Artwork/Forky)); public voting is open at [surveys.debian.net](https://surveys.debian.net/) until **2026-12-31 23:59 UTC** ([announcement](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html))
 - **2026-09: default toolchain switched** — `python3` in testing now defaults to **3.14** (3.14.7) and GCC defaults to **16.1** (gcc-15.3 remains available), paving the way for large-scale package rebuilds
 - **2026-09: Linux 6.19.10+deb14 landed in testing** — the kernel jumps from Trixie's 6.12 LTS series to 6.19
 - **2026-09: major desktop and base components in place** — GNOME 51.0, KDE Plasma 6.7.4, systemd 262.2, glibc 2.43, LibreOffice 26.8, Firefox ESR 153.5.1
@@ -104,7 +122,7 @@ What the stages mean: the transition freeze stops large library migrations; afte
 
 | Question | Answer |
 |----------|--------|
-| When will Debian 14 release? | No official date. The two-year cadence points to 2027; a concrete window only appears once the freeze schedule is announced |
+| When will Debian 14 release? | No final release date yet, though the freeze schedule was published on 2026-12-15 (2027-03-15 Transition & Toolchain, 2027-04-15 Soft, 2027-05-15 Hard, Full Freeze TBA). Following Trixie's cadence, release is expected in 2027 |
 | Is installing testing the same as installing 14? | Yes. Testing evolves into Debian 14 and converts in place at release |
 | What features does Forky have so far? | The Linux 6.19 kernel is confirmed; the full change list waits for the official Release Notes. Treat early "feature lists" with skepticism |
 | Can I use testing in production? | No. Keep production on [Debian 13](/en/download) and plan migration after 14 ships with its first point update |
@@ -113,6 +131,9 @@ What the stages mean: the transition freeze stops large library migrations; afte
 ## 🔗 Official resources
 
 - [release.debian.org](https://release.debian.org/) — release status and point-release schedule
+- [Forky freeze policy](https://release.debian.org/forky/freeze_policy.html) — official freeze milestones and migration rules
+- [Forky freeze announcement (2026-12-15)](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html) — includes Debian 16 codename Gabby
+- [Forky artwork submissions](https://wiki.debian.org/DebianDesktop/Artwork/Forky) and [community poll](https://surveys.debian.net/) (deadline 2026-12-31 23:59 UTC)
 - [Debian "forky" release info](https://www.debian.org/releases/forky/) — official release page
 - [debian-devel-announce](https://lists.debian.org/debian-devel-announce/) — freeze and release announcements
 - [Debian cloud images](https://cloud.debian.org/images/cloud/) — daily testing builds

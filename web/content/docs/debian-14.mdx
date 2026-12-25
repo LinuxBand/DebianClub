@@ -5,13 +5,13 @@ description: "Debian 14（Forky）专题：当前开发状态、官方时间线�
 
 ![Debian 14（Forky）示意图](/images/hero-forky.png)
 
-<Callout type="info" title="当前状态（2026-11-21）">
+<Callout type="info" title="当前状态（2026-12-25）">
 
-Debian 14 代号 **Forky**，目前是 **testing** 开发分支。截至 2026 年 9 月，testing 已跟进 **Linux 6.19** 内核系列；**冻结与发布日期官方尚未公布**。当前稳定版仍是 [Debian 13（Trixie）](/versions)。本页随 Debian 官方公告持续更新。
+Debian 14 代号 **Forky**，目前是 **testing** 开发分支。截至 2026 年 9 月，testing 已跟进 **Linux 6.19** 内核系列；Release Team 已于 **2026-12-15** 正式公布 [Forky 冻结排期](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)（2027-03-15 启动过渡与工具链冻结，完全冻结与正式发布日期待定）。当前稳定版仍是 [Debian 13（Trixie）](/versions)。本页随 Debian 官方公告持续更新。
 
 </Callout>
 
-> 版本数据核对：2026-11-20，来源 [packages.debian.org/forky](https://packages.debian.org/forky/)。testing 版本变动频繁，以仓库实际为准。
+> 状态核对：2026-12-25（冻结公告发布于 2026-12-15）；下方组件快照来自 2026-11-20 / 2026-11-21 对 [packages.debian.org/forky](https://packages.debian.org/forky/) 与归档索引的核对。testing 版本变动频繁，以仓库实际为准。
 
 <ReleaseTimeline />
 
@@ -22,8 +22,10 @@ Debian 14 代号 **Forky**，目前是 **testing** 开发分支。截至 2026 �
 | **开发代号** | Forky（《玩具总动员 4》角色，按惯例以玩具总动员角色命名） |
 | **当前阶段** | testing：来自 unstable（Sid）的包满足条件后自动迁入 |
 | **内核** | Linux 6.19 系列（6.19.10+deb14 已进入 testing，2026-09） |
-| **冻结时间表** | 尚未公布 |
-| **预计发布** | 约 2027 年（Debian 惯例约两年一个稳定版，无固定日期） |
+| **冻结时间表** | 2026-12-15 已公布：2027-03-15 过渡与工具链冻结 / 2027-04-15 软冻结 / 2027-05-15 硬冻结 / 完全冻结 TBA |
+| **后续版本代号** | Debian 15 **Duke**、Debian 16 **Gabby**（2026-12-15 公告确认） |
+| **默认视觉主题** | 投稿已于 2026-11-26 截止；社区投票已开启，截止 2026-12-31 23:59 UTC |
+| **预计发布** | 约 2027 年（完全冻结与正式发布日期尚未公布） |
 | **生产建议** | 继续使用 [Debian 13](/download)；testing 不用于生产 |
 
 ## 🧭 为什么叫 "Forky"
@@ -39,11 +41,25 @@ Debian 14 代号 **Forky**，目前是 **testing** 开发分支。截至 2026 �
 | 2025-07-19 | Release Team 宣布代号 Forky（Let's Fork(y)!） |
 | 2025-08-09 | Debian 13（Trixie）发布，testing 随即以 Forky 继续 |
 | 2026-09 | Linux 6.19.10+deb14 内核进入 Forky testing |
+| 2026-11-26 | Forky 默认视觉主题作品投稿截止（[作品汇总](https://wiki.debian.org/DebianDesktop/Artwork/Forky)） |
+| 2026-12-15 | Release Team 正式公布 Forky 冻结排期，并确认 Debian 16 代号为 **Gabby**（[公告](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)） |
+| 2026-12 | 默认视觉主题社区公开投票开启，截止 **2026-12-31 23:59 UTC**（[公告](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)） |
 | 2026-11 至 2027-05 | Trixie 点更新排期（13.8–13.11），与 Forky 开发并行 |
+
+### Forky 官方冻结时间表（2026-12-15 公布）
+
+2026 年 12 月 15 日，Release Team 正式公布了 Forky 的冻结排期与策略（来源：[debian-devel-announce](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)、[Forky 冻结策略](https://release.debian.org/forky/freeze_policy.html)），并在同一公告中确认：继 Debian 15 **Duke** 之后，**Debian 16 代号确定为 Gabby**。
+
+| 里程碑 | Forky 官方日期 | 阶段说明 |
+|--------|----------------|----------|
+| 过渡与工具链冻结（Transition and Toolchain Freeze） | **2027-03-15** | 停止大型库迁移与工具链重大变更 |
+| 软冻结（Soft Freeze） | **2027-04-15** | 不再接收新软件包进入 testing |
+| 硬冻结（Hard Freeze） | **2027-05-15** | 仅限关键包与无 autopkgtests 的包按严格审批修复 |
+| 完全冻结（Full Freeze） | **TBA** | 仅发布关键修正，直至正式发布 |
 
 ### 参考：Trixie 的冻结节奏
 
-Forky 的冻结日期公布前，Trixie 的实际节奏是最好的参照（来源：[DebianTrixie Wiki](https://wiki.debian.org/DebianTrixie)）。若 Forky 在 2027 年年中发布，对应里程碑大致落在 2027 年上半年——但这只是推算，一切以 Release Team 公告为准。
+对照上一代 Trixie 的实际发布节奏（来源：[DebianTrixie Wiki](https://wiki.debian.org/DebianTrixie)），Forky 前三个冻结里程碑的月/日与 Trixie 完全一致：
 
 | 里程碑 | Trixie 实际时间 | 距发布 |
 |--------|-----------------|--------|
@@ -57,10 +73,12 @@ Forky 的冻结日期公布前，Trixie 的实际节奏是最好的参照（来�
 
 ## 🛰️ 进展追踪
 
-> 按时间倒序记录可核实的 Forky / testing 动态，随官方公告更新（最后核对：**2026-11-21**）。数据来自 deb.debian.org 归档索引、packages.debian.org 与 sources.debian.org。
+> 按时间倒序记录可核实的 Forky / testing 动态，随官方公告更新（最后核对：**2026-12-25**，其中冻结公告发布于 **2026-12-15**，下方组件快照保留 **2026-11-21**）。数据来自 deb.debian.org 归档索引、packages.debian.org 与 sources.debian.org。
 
 ### 近期动态
 
+- **2026-12-15：Forky 冻结排期正式公布，Debian 16 代号确定为 Gabby** — Release Team 公布 `2027-03-15` 过渡与工具链冻结、`2027-04-15` 软冻结、`2027-05-15` 硬冻结（关键包与无 autopkgtests 包），完全冻结时间为 `TBA`；同一公告确认继 Debian 15 **Duke** 之后，**Debian 16** 代号为 **Gabby**（[公告](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)、[冻结策略](https://release.debian.org/forky/freeze_policy.html)）
+- **2026-12：Forky 默认视觉主题开启社区公开投票** — 主题投稿已于 **2026-11-26** 截止（作品汇总见 [Debian Wiki](https://wiki.debian.org/DebianDesktop/Artwork/Forky)）；社区公开投票已在 [surveys.debian.net](https://surveys.debian.net/) 开启，截止 **2026-12-31 23:59 UTC**（[公告](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)）
 - **2026-09：默认工具链完成切换** — testing 中 `python3` 默认指向 **3.14**（3.14.7），GCC 默认指向 **16.1**（gcc-15.3 仍随仓库提供），为后续大规模软件包重建铺路
 - **2026-09：Linux 6.19.10+deb14 进入 testing** — 内核从 Trixie 的 6.12 LTS 系列跃迁到 6.19 系列
 - **2026-09：主要桌面与基础组件到位** — GNOME 51.0、KDE Plasma 6.7.4、systemd 262.2、glibc 2.43、LibreOffice 26.8、Firefox ESR 153.5.1
@@ -104,7 +122,7 @@ Forky 的冻结日期公布前，Trixie 的实际节奏是最好的参照（来�
 
 | 问题 | 回答 |
 |------|------|
-| Debian 14 什么时候发布？ | 官方未公布日期。按约两年一个稳定版的节奏预计 2027 年；冻结时间表公布后才会有明确窗口 |
+| Debian 14 什么时候发布？ | 官方尚未公布最终发布日期，但已于 2026-12-15 公布冻结排期（2027-03-15 启动过渡与工具链冻结、2027-04-15 软冻结、2027-05-15 硬冻结，完全冻结 TBA）。参考 Trixie 节奏预计 2027 年发布 |
 | 现在安装 testing 就是安装 14 吗？ | 是。testing 会持续演进为 Debian 14，发布后原地转正 |
 | Forky 已经有哪些新特性？ | 已确定的有 Linux 6.19 内核等；完整变化清单等官方 Release Notes，冻结前不应轻信各种"新特性"文章 |
 | 生产环境可以用 testing 吗？ | 不建议。生产环境继续使用 [Debian 13](/download)，等 14 发布并出现首个点更新后再规划迁移 |
@@ -113,6 +131,9 @@ Forky 的冻结日期公布前，Trixie 的实际节奏是最好的参照（来�
 ## 🔗 官方资源
 
 - [release.debian.org](https://release.debian.org/) —— 发布状态与点更新排期
+- [Forky 冻结策略](https://release.debian.org/forky/freeze_policy.html) —— 官方冻结里程碑与迁移规则
+- [Forky 冻结排期公告（2026-12-15）](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html) —— 含 Debian 16 代号 Gabby 确认
+- [Forky 视觉主题投稿汇总](https://wiki.debian.org/DebianDesktop/Artwork/Forky) 与 [社区投票](https://surveys.debian.net/)（截止 2026-12-31 23:59 UTC）
 - [Debian "forky" 发布信息](https://www.debian.org/releases/forky/) —— 官方发布信息页
 - [debian-devel-announce](https://lists.debian.org/debian-devel-announce/) —— 冻结与发布公告邮件列表
 - [Debian 云镜像](https://cloud.debian.org/images/cloud/) —— testing 每日构建

@@ -19,7 +19,6 @@ description: "DebianClub 生产发布后的观测清单：Cloudflare Pages 部�
 ## 生产检查命令
 
 ```bash
-. "$HOME/.nvm/nvm.sh"
 SMOKE_BASE_URL=https://www.debian.club corepack pnpm --dir web smoke:check
 SMOKE_BASE_URL=https://www.debian.club corepack pnpm --dir web browser:check
 ```

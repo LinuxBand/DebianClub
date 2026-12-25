@@ -20,7 +20,6 @@ description: "DebianClub 静态站点部署手册：Cloudflare Pages 配置、�
 从仓库根目录执行：
 
 ```bash
-. "$HOME/.nvm/nvm.sh"
 corepack pnpm --dir web types:check
 corepack pnpm --dir web build
 corepack pnpm --dir web release:check
@@ -60,7 +59,7 @@ web/out
 | 路径 | 策略 |
 |------|------|
 | `/_next/static/*` | 内容哈希文件长期缓存 |
-| `/api/search/*` | JSON Content-Type 与中等缓存 |
+| `/api/search/*` | JSON Content-Type 与中等缓存（客户端请求携带格式版本参数 `?v=2`，避免跨索引格式升级命中旧缓存） |
 | `/og/docs/*`、`/images/*`、`/assets/*` | 静态资源按天缓存 |
 
 全站基础安全头应至少包含 `X-Content-Type-Options`、`Referrer-Policy`、`X-Frame-Options` 和 `Permissions-Policy`。如果以后加入第三方脚本或嵌入式内容，再单独评估 CSP，不要在不了解资源来源时直接加严格 CSP。

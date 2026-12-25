@@ -105,9 +105,9 @@ sudo snap install intellij-idea-community --classic
 # 或专业版
 sudo snap install intellij-idea-ultimate --classic
 
-# 方法2：手动下载安装
-wget https://download.jetbrains.com/idea/ideaIC-2024.3.tar.gz
-tar -xzf ideaIC-2024.3.tar.gz
+# 方法2：手动下载安装（请将 <version> 替换为官网最新版本号，例如 2026.2）
+wget https://download.jetbrains.com/idea/ideaIC-<version>.tar.gz
+tar -xzf ideaIC-<version>.tar.gz
 sudo mv idea-IC-* /opt/intellij-idea
 sudo ln -s /opt/intellij-idea/bin/idea.sh /usr/local/bin/idea
 
@@ -118,8 +118,8 @@ flatpak install flathub com.jetbrains.IntelliJ-IDEA-Community
 ### JetBrains Toolbox
 
 ```bash
-# 下载并安装 JetBrains Toolbox
-wget https://download.jetbrains.com/toolbox/jetbrains-toolbox-1.28.1.15219.tar.gz
+# 下载并安装 JetBrains Toolbox（请从 https://www.jetbrains.com/toolbox-app/ 获取最新版本链接）
+# 或下载后解压并启动：
 tar -xzf jetbrains-toolbox-*.tar.gz
 cd jetbrains-toolbox-*/
 ./jetbrains-toolbox
@@ -144,9 +144,9 @@ Terminal=false
 StartupWMClass=jetbrains-idea
 EOF
 
-# 设置 Java 环境
-export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
-echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> ~/.bashrc
+# 设置 Java 环境（Debian 13 默认提供 OpenJDK 21）
+export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+echo 'export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64' >> ~/.bashrc
 ```
 
 ## 🌟 Sublime Text

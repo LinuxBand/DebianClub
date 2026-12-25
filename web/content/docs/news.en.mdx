@@ -9,6 +9,19 @@ This page summarizes recent important updates from the Debian project, helping y
 
 ### Version Releases
 
+#### Debian 14 (Forky) Freeze Schedule Announced & Artwork Voting Open (2026-12-15)
+
+On December 15, 2026, the Release Team officially published the **Debian 14 (Forky)** freeze timeline and confirmed future codenames, while community voting opened for Forky's default artwork:
+
+- **Forky freeze schedule**: **2027-03-15** Transition and Toolchain Freeze, **2027-04-15** Soft Freeze, **2027-05-15** Hard Freeze (key packages and packages without autopkgtests); Full Freeze date **TBA**.
+- **Future codenames**: the same announcement confirmed that after Debian 15 **Duke**, **Debian 16 will be codenamed Gabby**.
+- **Default artwork voting**: submissions closed on **2026-11-26** ([artwork gallery](https://wiki.debian.org/DebianDesktop/Artwork/Forky)), and public community voting is open at [surveys.debian.net](https://surveys.debian.net/) until **2026-12-31 23:59 UTC**.
+
+- [Freeze schedule announcement (debian-devel-announce)](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)
+- [Forky freeze policy](https://release.debian.org/forky/freeze_policy.html)
+- [Artwork voting announcement (debian-devel-announce)](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)
+- [Debian 14 (Forky) tracker](/en/debian-14)
+
 #### Debian 13.8 Released (2026-11-21)
 
 Debian 13.8 was released on **2026-11-21**. It is the eighth point update of Debian 13 (Trixie), with security fixes and critical bug fixes.
@@ -47,7 +60,7 @@ On 2026-07-11, Debian released two point updates simultaneously:
 - **Debian 12.15**: Routine point update of oldstable (Bookworm), and the final point update within its regular security support period
 
 - [Debian Release Information](https://www.debian.org/releases/)
-- [Download Debian 13.6](/en/download)
+- [Download latest Debian 13 (currently 13.8)](/en/download)
 
 #### Debian 12 (Bookworm) Has Entered LTS (2026-07-12)
 
@@ -66,14 +79,14 @@ On 2026-05-16, Debian released two point updates simultaneously:
 - **Debian 12.14**: Routine point update of oldstable (Bookworm)
 
 - [Official Announcement](https://www.debian.org/News/2026/2026051602)
-- [Download Debian 13.5](/en/download)
+- [Download latest Debian 13 (currently 13.8)](/en/download)
 
 #### Debian 13.4 Released (2026-03-14)
 
 Debian 13 (Trixie) received its fourth point update, **13.4**. This update focuses on security fixes and critical bug fixes, with updated installation images.
 
 - [Official Announcement](https://www.debian.org/News/2026/20260314)
-- [Download Debian 13.4](/en/download)
+- [Download latest Debian 13 (currently 13.8)](/en/download)
 
 #### Debian 13.3 and 12.13 Released (2026-01-10)
 
@@ -168,12 +181,13 @@ Debian continues to welcome new members:
 - New Debian Developers/Maintainers from Nov–Dec 2025 ([announcement](https://bits.debian.org/2026/01/new-developers-2026-01.html))
 - New members from Jan–Feb 2026 ([announcement](https://bits.debian.org/2026/03/new-developers-2026-03.html))
 - July–August 2026 (announced 2026-09-07): new Debian Developer **Nicolas Peugnet (nicolasp)**; new Debian Maintainers: Antoine Lassagne, Ivan Hu, Jesse Rhodes, Haolin Xue, Léo Haf, Rony João de Sousa, Luke Yasuda, and Darshaka Pathirana ([announcement](https://bits.debian.org/2026/09/new-developers-2026-09.html))
+- September–October 2026 (announced 2026-11-13): new Debian Developers include **Matheus Polkorny (polkorny)**, **Michael Stehmann (oldmike)**, **Thiago Pezzo (tco)**, **Alper Nebi Yasak (alpernebbi)**, **Liang Guo (guoliang)**, **Nicolas Schodet (nschodet)**, and **Han Gao (revy)** ([announcement](https://bits.debian.org/2026/11/new-developers-2026-11.html))
 
 ---
 
 ### Security Maintenance
 
-The Debian Security Team continues to publish DSA (Debian Security Advisory) and DLA (Debian LTS Advisory) notices. As of 2026-11-21, recent advisories cover ghostscript, vlc, php8.4, chromium, libreoffice, nginx, xorg-server, network-manager, firefox-esr, thunderbird, linux, and others; the latest numbers include DSA-6516-1 (ghostscript), DSA-6515-1 (vlc), DSA-6514-1 (php8.4), DSA-6513-1 (chromium), DSA-6501-1 (firefox-esr), plus DLA-4796-1 (evolution-data-server), DLA-4795-1 (openssl), and DLA-4790-1 (chromium).
+The Debian Security Team continues to publish DSA (Debian Security Advisory) and DLA (Debian LTS Advisory) notices. As of **2026-12-24**, recent DSAs include **DSA-6732-1** (haproxy), **DSA-6731-1** (spip), **DSA-6728-1** (webkit2gtk), **DSA-6727-1/-2** (sudo), and **DSA-6724-1** (symfony); earlier November advisories covered ghostscript, vlc, php8.4, chromium, libreoffice, nginx, xorg-server, network-manager, firefox-esr, thunderbird, linux, and others (e.g., DSA-6516-1 (ghostscript), DSA-6515-1 (vlc), DSA-6514-1 (php8.4), DSA-6513-1 (chromium), DSA-6501-1 (firefox-esr), plus DLA-4796-1 (evolution-data-server), DLA-4795-1 (openssl), and DLA-4790-1 (chromium)).
 
 - Stable (Debian 13) is maintained by the Security Team
 - Debian 12 (Bookworm) moved to LTS team maintenance on 2026-07-12; LTS support for Debian 11 (Bullseye) ended on 2026-08-31 — Debian no longer provides security updates, and a subset of packages is covered by third-party ELTS until 2031-06-30; systems still running it should be migrated or retired promptly

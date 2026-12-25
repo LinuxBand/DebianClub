@@ -32,7 +32,7 @@ description: "The dedicated Debian 13 (Trixie) page: what's new, download and in
 - **Architectures**: riscv64 becomes an official architecture for the first time — seven in total; see [Official riscv64](/en/debian-13/riscv64)
 - **System time**: every architecture except i386 moves to a 64-bit time_t; see [Ready for 2038](/en/debian-13/year-2038)
 - **Desktop experience**: `/tmp` mounts as tmpfs by default and is cleared on reboot — see [/tmp on tmpfs by default](/en/debian-13/tmp-tmpfs)
-- **Repositories**: the installer writes deb822-format `.sources` files by default (the format introduced in Debian 12) — see [APT 3.0 and deb822](/en/debian-13/apt-3)
+- **Repositories**: ships APT 3.0 with full support for the modern deb822 (`.sources`) format (the installer still writes a classic one-line `sources.list` by default, and you can migrate optionally) — see [APT 3.0 and deb822](/en/debian-13/apt-3)
 - **Firmware**: the `non-free-firmware` component continues (introduced in Debian 12); the installer auto-loads common hardware firmware
 
 For a full component comparison see [Versions & Lifecycle](/en/versions).

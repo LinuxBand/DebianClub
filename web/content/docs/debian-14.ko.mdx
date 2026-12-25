@@ -5,9 +5,9 @@ description: "Debian 14 「Forky」 최신 소식 — 릴리스 일정, 현재 �
 
 ![Debian 14(Forky) 일러스트](/images/hero-forky.png)
 
-<Callout type="info" title="차기 Debian 정보">
+<Callout type="info" title="현재 상태 (2026-12-25)">
 
-**Debian 14**의 개발 코드명은 **Forky**이며, 현재 **testing(테스트)** 단계에서 활발히 개발 중입니다. 이 페이지에서는 Forky의 현재 상태, 예상 릴리스 시기, 그리고 미리 사용해 보는 방법을 정리합니다. 현재 안정 버전은 여전히 [Debian 13(Trixie)](/ko/versions)입니다.
+**Debian 14**의 개발 코드명은 **Forky**이며, 현재 **testing(테스트)** 단계에서 활발히 개발 중입니다. Release Team은 **2026-12-15**에 [Forky 프리즈 일정](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)을 공식 발표하고(2027-03-15 시작) Debian 16의 코드명을 **Gabby**로 확정했습니다. 현재 안정 버전은 여전히 [Debian 13(Trixie)](/ko/versions)입니다.
 
 </Callout>
 
@@ -20,7 +20,9 @@ description: "Debian 14 「Forky」 최신 소식 — 릴리스 일정, 현재 �
 | **현재 상태** | testing (개발 중) |
 | **testing 브랜치 시작** | 2025-08-13 (Trixie 릴리스 직후) |
 | **현재 커널** | Linux 6.19 시리즈(2026-09, testing은 6.19.10 추적) |
-| **예상 릴리스** | 2027년경 (확정 날짜 없음) |
+| **프리즈 일정** | 2026-12-15 발표: 2027-03-15 / 2027-04-15 / 2027-05-15 / TBA |
+| **후속 코드명** | Debian 15 **Duke**, Debian 16 **Gabby** |
+| **예상 릴리스** | 2027년경 (풀 프리즈 및 릴리스 날짜 TBA) |
 | **기반** | Debian 13(Trixie) 코드베이스에서 발전 |
 
 > ⚠️ Forky는 아직 출시되지 않았으며 **프로덕션 환경에 적합하지 않습니다**. 아래 정보는 개발 진행에 따라 변경됩니다.
@@ -42,11 +44,21 @@ Debian은 **고정된 릴리스 날짜를 사용하지 않으며**, "준비되�
 3. **하드 프리즈(Hard Freeze)** — 심각한 버그 수정만 허용
 4. **풀 프리즈(Full Freeze)** — 출시 전 최종 안정화
 
-현재까지 Debian은 Forky의 구체적인 프리즈 또는 릴리스 날짜를 발표하지 않았습니다. 최신 정보는 공식 [release.debian.org](https://release.debian.org/)를 확인하세요.2026년 9월 기준 Forky testing은 이미 Linux 6.19 커널 시리즈(6.19.10)를 따르고 있습니다. 프리즈 일정은 trixie 주기에 따라 릴리스 약 1년 전에 발표될 것으로 예상됩니다.
+**2026-12-15**, Release Team은 Forky의 공식 프리즈 일정을 발표하고(출처: [debian-devel-announce](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html), [Forky 프리즈 정책](https://release.debian.org/forky/freeze_policy.html)), 같은 공지에서 Debian 15 **Duke** 이후의 **Debian 16 코드명이 Gabby**임을 확인했습니다.
+
+| 단계 | 공식 일정 | 설명 |
+|------|-----------|------|
+| Transition and Toolchain Freeze | **2027-03-15** | 전환 및 툴체인 프리즈 |
+| Soft Freeze | **2027-04-15** | 신규 패키지의 testing 유입 중단 |
+| Hard Freeze | **2027-05-15** | 핵심 패키지 및 autopkgtests가 없는 패키지 |
+| Full Freeze | **TBA** | 추후 공지 |
+
+2026년 9월 기준 Forky testing은 이미 Linux 6.19 커널 시리즈(6.19.10)를 따르고 있습니다. 기본 비주얼 테마 제출은 **2026-11-26** 마감되었으며(작품 모음: [Debian Wiki](https://wiki.debian.org/DebianDesktop/Artwork/Forky)), 커뮤니티 공개 투표가 [surveys.debian.net](https://surveys.debian.net/)에서 **2026-12-31 23:59 UTC**까지 진행 중입니다([공지](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)).
 
 ## 🔍 진행 상황을 확인하려면
 
 - **릴리스 상태**: [release.debian.org](https://release.debian.org/)
+- **프리즈 정책**: [Forky Freeze Policy](https://release.debian.org/forky/freeze_policy.html)
 - **공식 릴리스 정보 페이지**: [Debian 「forky」 릴리스 정보](https://www.debian.org/releases/forky/)
 - **릴리스 노트 초안**: [Forky Release Notes](https://www.debian.org/releases/forky/releasenotes)
 - **릴리스에 영향을 주는 심각한 버그(RC bugs)**: [릴리스 크리티컬 버그 목록](https://bugs.debian.org/release-critical/)

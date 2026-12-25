@@ -9,6 +9,19 @@ Cette page résume les mises à jour importantes récentes du projet Debian, pou
 
 ### Sorties de versions
 
+#### Debian 14 (Forky) : calendrier de gel publié et vote pour le thème visuel (2026-12-15)
+
+Le 15 décembre 2026, le Release Team a officiellement publié le calendrier de gel de **Debian 14 (Forky)** et confirmé les prochains noms de code, tandis que le vote communautaire pour le thème visuel par défaut a ouvert :
+
+- **Calendrier de gel de Forky** : **2027-03-15** Transition and Toolchain Freeze, **2027-04-15** Soft Freeze, **2027-05-15** Hard Freeze (paquets clés et paquets sans autopkgtests) ; Full Freeze **TBA**.
+- **Prochains noms de code** : la même annonce confirme qu'après Debian 15 **Duke**, **Debian 16 portera le nom de code Gabby**.
+- **Vote pour le thème visuel** : les soumissions ont fermé le **2026-11-26** ([galerie](https://wiki.debian.org/DebianDesktop/Artwork/Forky)), et le vote public est ouvert sur [surveys.debian.net](https://surveys.debian.net/) jusqu'au **2026-12-31 23:59 UTC**.
+
+- [Annonce du calendrier de gel (debian-devel-announce)](https://lists.debian.org/debian-devel-announce/2026/12/msg00005.html)
+- [Politique de gel de Forky](https://release.debian.org/forky/freeze_policy.html)
+- [Annonce du vote pour le thème (debian-devel-announce)](https://lists.debian.org/debian-devel-announce/2026/12/msg00004.html)
+- [Page Debian 14 (Forky)](/fr/debian-14)
+
 #### Debian 13.8 publiée (2026-11-21)
 
 Debian 13.8 a été publiée le **2026-11-21** : huitième version ponctuelle de Debian 13 (Trixie), avec correctifs de sécurité et corrections de bogues critiques.
@@ -48,7 +61,7 @@ Le 11/07/2026, Debian a publié deux versions intermédiaires simultanément :
 - **Debian 12.15** : version intermédiaire de routine de l'ancienne version stable (Bookworm), et la dernière dans sa période de support de sécurité régulier
 
 - [Informations sur les versions Debian](https://www.debian.org/releases/)
-- [Télécharger Debian 13.6](/fr/download)
+- [Télécharger la dernière version de Debian 13 (actuellement 13.8)](/fr/download)
 
 #### Debian 12 (Bookworm) est entrée en phase LTS (2026-07-12)
 
@@ -67,14 +80,14 @@ Le 16/05/2026, Debian a publié deux versions intermédiaires simultanément :
 - **Debian 12.14** : version intermédiaire de routine de l'ancienne version stable (Bookworm)
 
 - [Annonce officielle](https://www.debian.org/News/2026/2026051602)
-- [Télécharger Debian 13.5](/fr/download)
+- [Télécharger la dernière version de Debian 13 (actuellement 13.8)](/fr/download)
 
 #### Debian 13.4 publiée (2026-03-14)
 
 Debian 13 (Trixie) a reçu sa quatrième mise à jour de point, **13.4**. Cette mise à jour se concentre sur les corrections de sécurité et les corrections de bugs critiques, avec des images d'installation mises à jour.
 
 - [Annonce officielle](https://www.debian.org/News/2026/20260314)
-- [Télécharger Debian 13.4](/fr/download)
+- [Télécharger la dernière version de Debian 13 (actuellement 13.8)](/fr/download)
 
 #### Debian 13.3 et 12.13 publiées (2026-01-10)
 
@@ -169,12 +182,13 @@ Debian continue d'accueillir de nouveaux membres :
 - Nouveaux développeurs/mainteneurs Debian de nov.–déc. 2025 ([annonce](https://bits.debian.org/2026/01/new-developers-2026-01.html))
 - Nouveaux membres de janv.–fév. 2026 ([annonce](https://bits.debian.org/2026/03/new-developers-2026-03.html))
 - Juillet–août 2026 (annonce du 2026-09-07) : nouveau développeur Debian **Nicolas Peugnet (nicolasp)** ; nouveaux mainteneurs Debian : Antoine Lassagne, Ivan Hu, Jesse Rhodes, Haolin Xue, Léo Haf, Rony João de Sousa, Luke Yasuda et Darshaka Pathirana ([annonce](https://bits.debian.org/2026/09/new-developers-2026-09.html))
+- Septembre–octobre 2026 (annonce du 2026-11-13) : nouveaux développeurs Debian, dont **Matheus Polkorny (polkorny)**, **Michael Stehmann (oldmike)**, **Thiago Pezzo (tco)**, **Alper Nebi Yasak (alpernebbi)**, **Liang Guo (guoliang)**, **Nicolas Schodet (nschodet)** et **Han Gao (revy)** ([annonce](https://bits.debian.org/2026/11/new-developers-2026-11.html))
 
 ---
 
 ### Maintenance de la sécurité
 
-L'équipe de sécurité Debian continue de publier des avis DSA (Debian Security Advisory) et DLA (Debian LTS Advisory). Au 2026-11-21, les avis récents concernent notamment ghostscript, vlc, php8.4, chromium, libreoffice, nginx, xorg-server, network-manager, firefox-esr, thunderbird et linux ; les derniers numéros sont DSA-6516-1 (ghostscript), DSA-6515-1 (vlc), DSA-6514-1 (php8.4), DSA-6513-1 (chromium), DSA-6501-1 (firefox-esr), ainsi que DLA-4796-1 (evolution-data-server), DLA-4795-1 (openssl) et DLA-4790-1 (chromium).
+L'équipe de sécurité Debian continue de publier des avis DSA (Debian Security Advisory) et DLA (Debian LTS Advisory). Au **2026-12-24**, les avis DSA récents incluent **DSA-6732-1** (haproxy), **DSA-6731-1** (spip), **DSA-6728-1** (webkit2gtk), **DSA-6727-1/-2** (sudo) et **DSA-6724-1** (symfony) ; les avis précédents de novembre concernaient notamment ghostscript, vlc, php8.4, chromium, libreoffice, nginx, xorg-server, network-manager, firefox-esr, thunderbird et linux (ex. DSA-6516-1 (ghostscript), DSA-6515-1 (vlc), DSA-6514-1 (php8.4), DSA-6513-1 (chromium), DSA-6501-1 (firefox-esr), ainsi que DLA-4796-1 (evolution-data-server), DLA-4795-1 (openssl) et DLA-4790-1 (chromium)).
 
 - La version stable (Debian 13) est maintenue par l'équipe de sécurité
 - Debian 12 (Bookworm) est maintenu par l'équipe LTS depuis le 2026-07-12 ; le support LTS de Debian 11 (Bullseye) s'est terminé le 2026-08-31 — Debian ne fournit plus de mises à jour de sécurité et une partie des paquets est couverte par ELTS jusqu'au 2031-06-30 ; les systèmes encore en service doivent être migrés ou mis hors service immédiatement

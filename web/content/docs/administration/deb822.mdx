@@ -1,12 +1,12 @@
 ---
 title: "deb822 源格式（.sources）"
-description: "deb822/.sources 软件源格式指南：字段说明、第三方源配置、从传统 sources.list 迁移；13.6 安装器默认仍写一行式"
+description: "deb822/.sources 软件源格式指南：字段说明、第三方源配置、从传统 sources.list 迁移；Debian 13 安装器默认仍写一行式"
 verified: "2026-11-19"
 ---
 <Verified date="2026-11-19" label="实测验证">APT 3.0.3</Verified>
 
 
-**deb822** 格式从 Debian 12 开始引入，Debian 13 的 APT 3.0 完整支持，但它是**可选格式**：13.6 安装器默认仍写传统一行式 `sources.list`。deb822 用 `.sources` 扩展名，每个源以多行「键: 值」描述，更适合多 `Suites`、`Signed-By` 等复杂配置。
+**deb822** 格式从 Debian 12 开始引入，Debian 13 的 APT 3.0 完整支持，但它是**可选格式**：Debian 13 安装器默认仍写传统一行式 `sources.list`。deb822 用 `.sources` 扩展名，每个源以多行「键: 值」描述，更适合多 `Suites`、`Signed-By` 等复杂配置。
 
 ## 传统格式 vs deb822 格式
 
@@ -112,7 +112,7 @@ Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 
 ## 小结
 
-- Debian 13.6 安装器默认写一行式 `sources.list`；deb822 是可选格式。
+- Debian 13 安装器默认写一行式 `sources.list`；deb822 是可选格式。
 - 默认组件只有 `main non-free-firmware`，默认不含 `trixie-backports`。
 - 用 `sudo apt modernize-sources` 可一键从旧格式迁移。
 - 添加第三方源时，始终用 `gpg --dearmor` 生成 keyring 并在 `Signed-By` 中显式引用，不要再用 `apt-key`。

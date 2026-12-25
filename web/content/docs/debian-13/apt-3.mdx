@@ -1,6 +1,6 @@
 ---
 title: "APT 3.0 与 deb822 软件源"
-description: "Debian 13 (Trixie) 首次搭载 APT 3.0：更清晰的分栏输出、新的依赖求解器。deb822 是可选的新格式，但 13.6 安装器仍默认写入一行式 sources.list。"
+description: "Debian 13 (Trixie) 首次搭载 APT 3.0：更清晰的分栏输出、新的依赖求解器。deb822 是可选的新格式，但 Debian 13 安装器仍默认写入一行式 sources.list。"
 verified: "2026-11-19"
 ---
 <Verified date="2026-11-19" label="实测验证">Debian 13.6.0 / APT 3.0.3</Verified>
@@ -36,7 +36,7 @@ APT 3.0 重写了依赖解析逻辑，处理复杂冲突时给出的方案更合
 Debian 13.6.0 netinst 在完成安装后，写入的是传统一行式 `/etc/apt/sources.list`，`/etc/apt/sources.list.d/` 为空：
 
 ```bash
-# /etc/apt/sources.list（Debian 13.6 安装器实测输出）
+# /etc/apt/sources.list（Debian 13 安装器实测输出）
 deb cdrom:[Debian GNU/Linux 13.6.0 _Trixie_ - Official amd64 NETINST ...]/ trixie contrib main non-free-firmware
 
 deb http://deb.debian.org/debian/ trixie main non-free-firmware

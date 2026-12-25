@@ -22,6 +22,7 @@ Terminal-based AI coding tools for command-line workflows.
 | Tool | Description | Open Source | Installation |
 |------|-------------|------------|-------------|
 | [Claude Code](/en/ai/claude-code) | Anthropic's official terminal AI coding tool | No | Install script / npm |
+| [Codex CLI](/en/ai/codex) | OpenAI's open-source terminal AI coding tool | Yes | npm |
 | [Aider](/en/ai/aider) | AI pair programming CLI, multi-model support | Yes | pip |
 | [OpenCode](/en/ai/opencode) | Open-source terminal AI coding agent | Yes | Install script / npm |
 | [Cline](/en/ai/cline) | VS Code autonomous coding agent (5M+ users) | Yes | VS Code extension |
@@ -79,7 +80,7 @@ Many AI tools share common dependencies. Install these before proceeding with in
 
 ### Node.js
 
-Claude Code, OpenCode, Gemini CLI, and similar tools usually require Node.js 18+. Check whether the Debian repository version satisfies the target tool first:
+Claude Code, Codex CLI, OpenCode, Gemini CLI, and similar tools usually require Node.js 20+ (Node.js 18 has reached EOL). Debian 13 ships Node.js 20.19 in its repository, and some tools recommend Node.js 22 LTS. Check whether the Debian repository version satisfies the target tool first:
 
 ```bash
 apt-cache policy nodejs npm

@@ -103,4 +103,21 @@ After installation, you can use it directly without a daemon and without configu
 *   **ProtonDB**: Before trying a new game, it is highly recommended to visit [www.protondb.com](https://www.protondb.com/). It's a community-driven database where users report how well each game runs under Proton, its performance, and any special fixes or launch options that might be needed.
 *   **Lutris**: An open-source gaming platform that not only supports Steam but also integrates games from multiple platforms like GOG, Epic Games Store, and Origin. It provides community-maintained installation scripts for each game that can complete complex configurations with a single click.
 *   **Heroic Games Launcher**: An unofficial launcher for Epic Games and GOG, with a beautiful interface and very convenient Wine/Proton integration.
-*   **Performance Monitoring**: You can use tools like `mangohud` to display real-time frame rates, CPU/GPU usage, temperature, and other information as an overlay in your games. 
+*   **Performance Monitoring**: You can use tools like `mangohud` to display real-time frame rates, CPU/GPU usage, temperature, and other information as an overlay in your games.
+
+## Debian vs. Ubuntu: Which Should I Choose?
+
+- **Choose Debian** if you value long-term stability, a minimal vanilla setup, server/self-hosting/development workloads, and minimal distro-level customization.
+- **Choose Ubuntu** if you want an out-of-the-box desktop experience, commercial Canonical support, or heavy reliance on PPAs.
+
+For a full matrix, see [System Comparison](/en/comparison) and the [Ubuntu Variant Guide](/en/variants/ubuntu).
+
+## Alternatives Before Compiling from Source
+
+Software installed via `./configure && make && sudo make install` is **not tracked by `apt`**, making security updates and clean removal harder. Check these options first:
+
+1. Official Debian repositories and `trixie-backports` (see [Backports](/en/administration/backports));
+2. Flatpak or container images (see [Alternative Package Formats](/en/administration/alternative-packages));
+3. Signed upstream `.deb` packages or language toolchain managers.
+
+If building from source is unavoidable, install `build-essential` and the required `-dev` headers and pass `--prefix=/usr/local` to keep files separate from `/usr`. For log inspection, see [Logs Management](/en/administration/logs).

@@ -103,4 +103,21 @@ sudo apt install podman
 *   **ProtonDB**：在尝试一个新游戏前，强烈建议访问 [www.protondb.com](https://www.protondb.com/) 网站。这是一个社区驱动的数据库，用户在上面报告了每个游戏在 Proton 下的运行情况、性能表现以及可能需要的特殊修复或启动选项。
 *   **Lutris**：是一个开源的游戏管理平台，它不仅支持 Steam，还集成了 GOG, Epic Games Store, Origin 等多个平台的游戏，并为每个游戏提供了社区维护的安装脚本，可以一键完成复杂的配置。
 *   **Heroic Games Launcher**：一个非官方的 Epic Games 和 GOG 启动器，界面美观，集成 Wine/Proton 非常方便。
-*   **性能监控**：可以使用 `mangohud` 这样的工具在游戏画面上显示实时的帧率、CPU/GPU 占用率和温度等信息。 
+*   **性能监控**：可以使用 `mangohud` 这样的工具在游戏画面上显示实时的帧率、CPU/GPU 占用率和温度等信息。
+
+## Debian 与 Ubuntu 怎么选？
+
+- **选 Debian**：追求长期稳定、纯净可控、服务器/自托管/开发环境，或希望减少发行版定制干扰。
+- **选 Ubuntu**：希望桌面开箱即用、需要 Canonical 官方商业支持或大量 PPA 生态。
+
+完整横向对比见[系统对比](/comparison)与[Ubuntu 变体说明](/variants/ubuntu)。
+
+## 从源码编译安装的替代优先级
+
+通过 `./configure && make && sudo make install` 安装的软件**不会被 `apt` 追踪**，无法自动接收安全更新或干净卸载。动手编译前优先依次考虑：
+
+1. Debian 官方仓库与 `trixie-backports`（见 [Backports 指南](/administration/backports)）；
+2. Flatpak / 容器镜像（见[替代包管理](/administration/alternative-packages)）；
+3. 上游提供的签名 `.deb` 包或语言生态工具链。
+
+确实需要编译时，请先安装 `build-essential` 与对应 `-dev` 依赖，并显式指定 `--prefix=/usr/local` 与系统目录 `/usr` 隔离。日志排查见[日志管理](/administration/logs)。

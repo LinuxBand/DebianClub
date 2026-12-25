@@ -308,7 +308,7 @@ Debian 的大版本升级过程非常可靠，但仍需谨慎操作，**强烈�
     *   这是升级的核心步骤。您需要将软件源中的发行版代号从 `bookworm` (Debian 12) 全部替换为 `trixie` (Debian 13)。
     *   `sudo nano /etc/apt/sources.list`
     *   使用编辑器的替换功能，将所有 `bookworm` 字符串替换为 `trixie`。
-    *   检查 `/etc/apt/sources.list.d/` 目录下的其他源文件，一并修改。Debian 13 默认改用 deb822 格式，新装系统的源文件可能位于 `/etc/apt/sources.list.d/debian.sources`，请一并检查。
+    *   检查 `/etc/apt/sources.list.d/` 目录下的其他源文件，一并修改。Debian 13 安装器默认仍写入传统 `/etc/apt/sources.list`，但云镜像、官方容器或手动迁移后的系统常使用 `/etc/apt/sources.list.d/debian.sources`（deb822 格式），排查时请两处一并检查。
 
 3.  **开始升级过程**：
     *   **第一步：更新软件包列表**
@@ -336,4 +336,17 @@ Debian 的大版本升级过程非常可靠，但仍需谨慎操作，**强烈�
 
 5.  **验证和清理**：
     *   重启后，运行 `lsb_release -a` 查看，应显示 `Distributor ID: Debian`, `Release: 13`。
-    *   最后，可以运行 `sudo apt autoremove` 来清理升级过程中遗留的旧版本软件包。 
+    *   最后，可以运行 `sudo apt autoremove` 来清理升级过程中遗留的旧版本软件包。
+
+## 安装与硬件排障速查清单
+
+遇到以下安装期问题时，按现代 Debian 13 环境逐项核对：
+
+- **无法从 USB 启动**：确认 UEFI/BIOS 已开启 USB 启动、检查 Secure Boot 与启动顺序、重新校验 ISO 的 SHA512 并更换写入工具或 USB 端口。
+- **黑屏或花屏**：在 GRUB 菜单按 `e`，在 `linux` 行末尾临时追加 `nomodeset` 或选择 `Safe graphics mode`，进入系统后再安装对应显卡驱动与固件。
+- **网卡或声卡未识别**：先用 `lspci -nnk`、`lsusb` 确认设备 ID；有线/无线固件分别对应 `firmware-iwlwifi`、`firmware-realtek`、`firmware-brcm80211`、`firmware-atheros`；Debian 13 音频默认使用 **PipeWire**（`wpctl status` / `systemctl --user status pipewire`），不再依赖旧版 PulseAudio。
+- **硬盘未识别**：在固件设置中将 SATA/NVMe 模式从 RAID 切为 AHCI，用 `lsblk -f` 与 `dmesg | grep -iE 'nvme|sata|ahci'` 排查。
+- **分区与 EFI 引导修复**：确认 EFI 系统分区为 FAT32（建议 512 MB）并带有 `boot, esp` 标志，挂载到 `/boot/efi` 后使用 Live USB `chroot` 执行 `grub-install` 与 `update-grub`。
+- **磁盘空间与时间**：安装期用 `df -h` 检查 `/` 与 `/var`；系统时间使用 `timedatectl status` 和 `systemd-timesyncd`，双系统 Windows 时钟冲突可执行 `sudo timedatectl set-local-rtc 1 --adjust-system-clock`。
+- **内存与日志排查**：可从启动菜单或独立介质运行 `memtest86+`；常用安装与运行日志位于 `/var/log/installer/`、`/var/log/apt/history.log`、`/var/log/dpkg.log` 与 `journalctl -b`。
+- **获取帮助**：参见 [BIOS 设置](/basics/bios-settings)、[制作启动盘](/basics/bootable-media)、[系统恢复](/troubleshooting/recovery) 与 [FAQ](/troubleshooting/faq)。

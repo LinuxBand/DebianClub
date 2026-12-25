@@ -1,0 +1,260 @@
+---
+title: "OpenAI Codex CLI 安装与使用"
+description: "在 Debian 上安装和使用 OpenAI Codex CLI 终端 AI 编码工具的完整指南，涵盖认证、沙箱审批、代码审查与 AGENTS.md"
+---
+
+Codex CLI 是 OpenAI 推出的开源终端 AI 编码工具，可在命令行中直接读取代码库、修改文件、运行命令、执行非交互任务和审查变更，适合习惯终端工作流的开发者。
+
+## 前置要求
+
+- **Node.js 20+（推荐 22 LTS）**：Debian 13（Trixie）仓库提供 Node.js 20.19，可满足基本运行要求；若遇到依赖或兼容性提示，建议使用 Node.js 22 LTS。安装方法参见 [AI 工具总览](/ai/#通用前置要求)。
+- **Git**：用于在仓库中跟踪差异、回滚改动及执行代码审查。
+- **ripgrep（`rg`）**：建议安装，用于加速代码库检索。
+- **ChatGPT 账号或 OpenAI API Key**：支持通过 ChatGPT 账号 OAuth 登录，或使用 `OPENAI_API_KEY` 环境变量计费调用。
+- **稳定的网络连接**：需要能够访问 OpenAI 服务。
+
+```bash
+# 安装基础依赖（Debian 13 仓库提供 Node.js 20.19）
+sudo apt update
+sudo apt install nodejs npm git ripgrep
+
+# 检查版本
+node --version
+npm --version
+git --version
+rg --version
+```
+
+## 安装
+
+建议通过 npm 安装官方包 `@openai/codex`。安装前可先核对包来源，并尽量避免直接以 `sudo` 写入系统全局目录：
+
+```bash
+# 核对 npm 包的仓库来源与最新版本
+npm view @openai/codex repository.url version
+
+# （可选）配置用户级 npm 全局目录，避免使用 sudo
+mkdir -p ~/.npm-global
+npm config set prefix "$HOME/.npm-global"
+echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+# 安装 OpenAI Codex CLI
+npm install -g @openai/codex
+
+# 验证安装
+codex --version
+```
+
+<Callout type="warn" title="安全提示">
+
+安装全局 CLI 工具前，请务必确认包名为官方的 `@openai/codex`，并核对仓库地址指向 `openai/codex`，避免误装仿冒包或以 root 权限运行不信任的安装脚本。
+
+</Callout>
+
+## 认证与配置
+
+Codex CLI 支持两种常见认证方式，任选其一即可。
+
+### 方式 1：ChatGPT 账号 OAuth 登录
+
+首次运行 `codex` 时会引导在浏览器中完成 OAuth 授权登录：
+
+```bash
+# 首次运行或显式发起登录
+codex login
+```
+
+在无图形界面的远程 Debian 服务器上，可参考命令行提示使用设备码或本地端口转发完成授权。
+
+### 方式 2：使用 OpenAI API Key
+
+如果通过 API 按量计费使用，可将密钥设置为环境变量：
+
+```bash
+# 当前会话生效
+export OPENAI_API_KEY='your-api-key-here'
+
+# 写入 Shell 配置以长期生效（请留意文件权限）
+echo 'export OPENAI_API_KEY="your-api-key-here"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+<Callout type="warn" title="注意">
+
+API Key 和本地认证凭证属于敏感信息，请勿提交到 Git 仓库或粘贴到公开日志中。
+
+</Callout>
+
+## 基本交互使用
+
+进入项目目录后启动交互式会话：
+
+```bash
+cd /path/to/project
+
+# 启动交互式会话
+codex
+
+# 启动时直接给出初始任务
+codex "解释这个仓库的目录结构和构建流程"
+
+# 查看命令与参数帮助
+codex --help
+```
+
+交互式会话中常用斜杠命令包括：
+
+| 命令 | 说明 |
+|------|------|
+| `/init` | 在当前项目中初始化 `AGENTS.md` 规范文件 |
+| `/review` | 审查当前仓库中的代码变更 |
+| `/permissions` | 查看或调整当前会话的沙箱与审批权限 |
+| `/status` | 查看当前会话状态、模型与配置 |
+
+## 非交互执行（`codex exec`）
+
+在脚本、批处理或 CI 场景中，可使用 `codex exec` 执行单次非交互任务：
+
+```bash
+# 非交互式运行单个任务
+codex exec "运行单元测试并总结失败原因"
+
+# 从管道读取日志或上下文进行分析
+cat error.log | codex exec "分析这份错误日志并给出排查建议"
+
+# 指定更保守的只读沙箱
+codex exec --sandbox read-only "检查 src/ 目录下是否存在明显的安全隐患"
+```
+
+在非交互或自动化流程中，建议优先使用只读模式或隔离容器，并在执行前明确输入来源与边界。
+
+## 代码审查（`codex review`）
+
+Codex CLI 内置代码审查命令，适合在提交前检查当前工作区改动：
+
+```bash
+# 审查尚未提交的变更（工作区与暂存区）
+codex review --uncommitted
+
+# 查看 review 子命令支持的更多参数
+codex review --help
+```
+
+结合 Git 使用时，建议在审查后自行核对 `git diff` 与测试结果，再决定是否提交。
+
+## 沙箱与审批策略
+
+Codex CLI 将**执行边界（沙箱模式）**与**人工确认（审批策略）**分开控制，用于在自动化效率和系统安全之间取得平衡。
+
+### 沙箱模式（`--sandbox`）
+
+| 模式 | 说明 | 适用场景 |
+|------|------|----------|
+| `read-only` | 只允许读取和分析文件，禁止写入和产生副作用 | 代码阅读、审查、日志分析 |
+| `workspace-write` | 允许在当前工作目录内读写文件与执行本地命令，默认限制外部网络访问 | 日常本地开发 |
+| `danger-full-access` | 移除沙箱路径与网络限制 | 仅限一次性隔离容器、安全 VM 或专用 CI |
+
+### 审批策略（`--ask-for-approval`）
+
+| 策略 | 说明 |
+|------|------|
+| `untrusted` | 对未信任的操作提前请求确认 |
+| `on-request` | 在需要超出默认边界执行命令或操作时暂停询问 |
+| `never` | 不再弹出交互审批提示（适用于自动化环境） |
+
+```bash
+# 示例：工作区可写 + 按需询问审批
+codex --sandbox workspace-write --ask-for-approval on-request
+
+# 示例：仅允许只读分析
+codex --sandbox read-only "梳理 systemd 服务配置文件的依赖关系"
+```
+
+<Callout type="warn" title="注意">
+
+在日常宿主机开发环境中，请避免使用 `danger-full-access` 或无条件跳过审批的选项，尤其不要在包含生产凭证、系统配置或敏感数据的目录中放开全部权限。
+
+</Callout>
+
+## 项目规范文件 `AGENTS.md`
+
+`AGENTS.md` 是面向编码代理的项目说明文件，用来集中记录构建命令、代码规范、目录约定和测试要求。Codex CLI 会按层级加载：
+
+1. **全局配置**：用户目录下的 `~/.codex/AGENTS.md`（适合放个人通用偏好）。
+2. **项目配置**：从 Git 仓库根目录向下直到当前工作目录沿途的 `AGENTS.md`，越靠近当前目录的规则优先级越高。
+
+你可以在项目中运行交互命令 `/init` 生成初始模板，或手动创建 `AGENTS.md`：
+
+```markdown
+# AGENTS.md
+
+## 开发与测试
+- 构建命令：`npm run build`
+- 测试命令：`npm test`
+
+## 约定
+- 修改配置前先读取当前文件并确认差异
+- 不要提交密钥、临时日志或构建产物
+```
+
+## 更新与卸载
+
+```bash
+# 更新到最新版本
+npm update -g @openai/codex
+
+# 卸载
+npm uninstall -g @openai/codex
+```
+
+## 常见问题
+
+### 安装后提示找不到 `codex` 命令
+
+通常是 npm 全局可执行目录未加入 `PATH`：
+
+```bash
+# 查看 npm 全局安装前缀
+npm config get prefix
+
+# 将对应 bin 目录加入 PATH 后重新加载配置
+echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### 网络连接超时或代理问题
+
+如果所处网络需要通过代理访问 OpenAI，可配置代理环境变量：
+
+```bash
+export HTTP_PROXY='http://your-proxy:port'
+export HTTPS_PROXY='http://your-proxy:port'
+export NO_PROXY='localhost,127.0.0.1'
+```
+
+若 `npm install` 也无法拉取包，可同时检查 npm 代理配置（如 `npm config get proxy` / `npm config get https-proxy`）。
+
+### 认证失效或登录失败
+
+```bash
+# OAuth 方式：退出并重新登录
+codex logout
+codex login
+
+# API Key 方式：确认当前 Shell 已导出且非空（勿把真实密钥贴到工单或聊天中）
+test -n "$OPENAI_API_KEY" && echo "OPENAI_API_KEY is set" || echo "OPENAI_API_KEY is missing"
+```
+
+如果使用 Debian 仓库中的 Node.js 版本出现语法或运行时不兼容提示，请先运行 `node --version` 核对是否为 20 及以上版本，必要时按项目要求升级至 Node.js 22 LTS。
+
+## 相关链接
+
+- [OpenAI Codex CLI 官方文档](https://developers.openai.com/codex/cli)
+- [OpenAI Codex GitHub 仓库](https://github.com/openai/codex)
+- [AI 工具总览](/ai/) - 返回 AI 工具概览页
+- [AI 工具选型对比](/ai/comparison) - 横向对比各 CLI 编码助手
+
+---
+
+**想对比更多终端编码工具？** [查看 AI 工具选型对比 →](/ai/comparison)

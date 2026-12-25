@@ -1,0 +1,260 @@
+---
+title: "OpenAI Codex CLI Installation & Usage"
+description: "Complete guide to installing and using OpenAI Codex CLI on Debian, covering authentication, sandbox and approval policies, code review, and AGENTS.md."
+---
+
+Codex CLI is OpenAI's open-source terminal-based AI coding tool. It runs directly in your command line to inspect repositories, edit files, execute commands, run non-interactive tasks, and review uncommitted changes.
+
+## Prerequisites
+
+- **Node.js 20+ (22 LTS recommended)** -- Debian 13 (Trixie) ships Node.js 20.19 in its repository, which covers the baseline requirement; if you hit compatibility issues, use Node.js 22 LTS. See the [AI Tools overview](/en/ai/#common-prerequisites) for setup guidance.
+- **Git** -- Required for tracking diffs, reverting edits, and running code reviews.
+- **ripgrep (`rg`)** -- Recommended for faster repository search.
+- **ChatGPT account or OpenAI API key** -- Authenticate via OAuth with a ChatGPT account or via the `OPENAI_API_KEY` environment variable.
+- **Stable internet connection** -- Needed to reach OpenAI services.
+
+```bash
+# Install common prerequisites (Debian 13 provides Node.js 20.19)
+sudo apt update
+sudo apt install nodejs npm git ripgrep
+
+# Verify installed versions
+node --version
+npm --version
+git --version
+rg --version
+```
+
+## Installation
+
+Install the official `@openai/codex` package via npm. Verify the package source first and prefer a user-level npm prefix instead of running global installs with `sudo`:
+
+```bash
+# Verify the package repository URL and latest version
+npm view @openai/codex repository.url version
+
+# (Optional) Configure a user-level npm global directory to avoid sudo
+mkdir -p ~/.npm-global
+npm config set prefix "$HOME/.npm-global"
+echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+
+# Install OpenAI Codex CLI
+npm install -g @openai/codex
+
+# Verify the installation
+codex --version
+```
+
+<Callout type="warn">
+
+Before installing any global CLI package, verify that the exact package name is `@openai/codex` and that its repository points to `openai/codex`. Avoid running untrusted installer scripts as root.
+
+</Callout>
+
+## Authentication & Configuration
+
+Codex CLI supports two common authentication options.
+
+### Option 1: ChatGPT OAuth Sign-In
+
+Running `codex login` starts the OAuth sign-in flow in your browser:
+
+```bash
+# Sign in with your ChatGPT account
+codex login
+```
+
+On a headless Debian server over SSH, follow the CLI instructions to complete authorization using device code login or local port forwarding.
+
+### Option 2: OpenAI API Key
+
+If you prefer API billing, export `OPENAI_API_KEY` as an environment variable:
+
+```bash
+# Current shell session only
+export OPENAI_API_KEY='your-api-key-here'
+
+# Persist across sessions (keep shell config permissions restrictive)
+echo 'export OPENAI_API_KEY="your-api-key-here"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+<Callout type="warn">
+
+Treat API keys and local authentication tokens as secrets. Never commit them to Git repositories or paste them into public logs.
+
+</Callout>
+
+## Basic Interactive Usage
+
+Change into your project directory and launch an interactive session:
+
+```bash
+cd /path/to/project
+
+# Start an interactive session
+codex
+
+# Start with an initial task prompt
+codex "explain the directory layout and build process of this repository"
+
+# Inspect available options
+codex --help
+```
+
+Common slash commands inside an interactive session:
+
+| Command | Description |
+|---------|-------------|
+| `/init` | Scaffold an `AGENTS.md` instruction file for the current project |
+| `/review` | Review current changes in the repository |
+| `/permissions` | View or adjust sandbox and approval settings for the session |
+| `/status` | Display current session status, model, and configuration |
+
+## Non-Interactive Execution (`codex exec`)
+
+For scripts, batch jobs, and CI pipelines, use `codex exec` to run a single prompt without entering the interactive UI:
+
+```bash
+# Run a one-shot non-interactive task
+codex exec "run the test suite and summarize any failures"
+
+# Pipe logs or command output for analysis
+cat error.log | codex exec "analyze this error log and suggest fixes"
+
+# Run strictly in read-only sandbox mode
+codex exec --sandbox read-only "check src/ for obvious security issues"
+```
+
+In automated or CI workflows, prefer read-only execution or an isolated container and keep inputs clearly scoped.
+
+## Code Review (`codex review`)
+
+Codex CLI includes a built-in review workflow to inspect changes before committing:
+
+```bash
+# Review uncommitted changes in your working tree and index
+codex review --uncommitted
+
+# Check additional review options
+codex review --help
+```
+
+Always double-check the actual `git diff` and test results yourself before committing suggested changes.
+
+## Sandbox & Approval Policies
+
+Codex CLI separates **execution boundaries (sandbox mode)** from **human confirmation (approval policy)** so you can balance automation speed against safety.
+
+### Sandbox Modes (`--sandbox`)
+
+| Mode | Behavior | Recommended Use |
+|------|----------|-----------------|
+| `read-only` | Allows reading and searching files only; blocks writes and side effects | Code reading, reviews, log analysis |
+| `workspace-write` | Allows writes and local commands inside the current workspace; outbound network is restricted by default | Everyday local development |
+| `danger-full-access` | Removes sandbox filesystem and network restrictions | Throwaway containers, isolated VMs, or dedicated CI only |
+
+### Approval Policies (`--ask-for-approval`)
+
+| Policy | Behavior |
+|--------|----------|
+| `untrusted` | Requests confirmation before running untrusted actions |
+| `on-request` | Prompts when a command or action needs to step outside default boundaries |
+| `never` | Suppresses interactive approval prompts (intended for automated environments) |
+
+```bash
+# Example: workspace-write sandbox with on-request approval
+codex --sandbox workspace-write --ask-for-approval on-request
+
+# Example: read-only analysis
+codex --sandbox read-only "map out dependencies between the systemd unit files"
+```
+
+<Callout type="warn">
+
+Avoid `danger-full-access` or skipping approval prompts on your main workstation, especially inside directories containing production credentials, system configuration, or sensitive data.
+
+</Callout>
+
+## Project Instructions with `AGENTS.md`
+
+`AGENTS.md` acts as a dedicated guide for coding agents, documenting build commands, test workflows, and repository conventions. Codex CLI loads it hierarchically:
+
+1. **Global scope**: `~/.codex/AGENTS.md` for personal defaults across repositories.
+2. **Project scope**: Every `AGENTS.md` found along the path from the Git root down to your current working directory, with closer files taking precedence.
+
+Run `/init` inside Codex CLI to generate a starter file, or create one manually:
+
+```markdown
+# AGENTS.md
+
+## Development & Testing
+- Build: `npm run build`
+- Test: `npm test`
+
+## Conventions
+- Read existing configuration files before editing and review diffs afterwards
+- Never commit secrets, temporary logs, or build artifacts
+```
+
+## Update & Uninstall
+
+```bash
+# Update to the latest version
+npm update -g @openai/codex
+
+# Uninstall
+npm uninstall -g @openai/codex
+```
+
+## Troubleshooting
+
+### `codex: command not found` after installation
+
+This usually means your npm global `bin` directory is missing from `PATH`:
+
+```bash
+# Check where npm installs global binaries
+npm config get prefix
+
+# Add the corresponding bin directory to PATH and reload your shell
+echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+### Network timeouts or proxy configuration
+
+If your network requires a proxy to reach OpenAI, configure proxy environment variables:
+
+```bash
+export HTTP_PROXY='http://your-proxy:port'
+export HTTPS_PROXY='http://your-proxy:port'
+export NO_PROXY='localhost,127.0.0.1'
+```
+
+If `npm install` also fails to reach the registry, verify your npm proxy settings (`npm config get proxy` and `npm config get https-proxy`).
+
+### Authentication failures or expired sessions
+
+```bash
+# OAuth: sign out and sign in again
+codex logout
+codex login
+
+# API key: confirm the variable is exported without printing the secret value
+test -n "$OPENAI_API_KEY" && echo "OPENAI_API_KEY is set" || echo "OPENAI_API_KEY is missing"
+```
+
+If you see unsupported runtime errors with an older Node.js release, run `node --version` to verify you are on Node.js 20 or newer (22 LTS recommended).
+
+## Related Resources
+
+- [OpenAI Codex CLI Documentation](https://developers.openai.com/codex/cli)
+- [OpenAI Codex GitHub Repository](https://github.com/openai/codex)
+- [AI Tools Overview](/en/ai/) -- Overview of all AI tools on Debian
+- [AI Tool Selection Comparison](/en/ai/comparison) -- Side-by-side comparison of CLI coding assistants
+
+---
+
+**Comparing terminal coding tools?** [See the AI Tool Selection Comparison →](/en/ai/comparison)

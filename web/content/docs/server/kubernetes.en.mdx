@@ -1,6 +1,124 @@
 ---
-title: "Kubernetes (K8s) Deployment"
-description: "Learn the basics of deploying and managing Kubernetes clusters on Debian, providing powerful orchestration for your containerized applications."
+title: "Kubernetes (K8s) Deployment Guide"
+description: "Deploy a Kubernetes cluster on Debian 13: quick lightweight setup with k3s, plus production highlights for kubeadm and containerd."
 ---
 
-This guide will introduce how to initialize a basic Kubernetes cluster on Debian using tools like `kubeadm`. 
+This guide covers two common ways to deploy Kubernetes on Debian 13: a fast lightweight cluster with **k3s** (ideal for learning, development, edge nodes, and small self-hosted setups) and the essentials of a standard **kubeadm + containerd** cluster.
+
+## What are Kubernetes and k3s?
+
+- **Kubernetes (K8s)**: An open-source container orchestration platform for automating deployment, scaling, and management of containerized workloads.
+- **k3s**: A CNCF-certified lightweight Kubernetes distribution packaged as a single binary, trimming non-default legacy components for low memory usage (512 MB–1 GB RAM minimum) and simple upgrades.
+
+---
+
+## Option 1: Lightweight cluster with k3s (recommended to start)
+
+### Step 1: Prepare the system
+
+#### 1.1 Update packages
+
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+#### 1.2 Disable Swap (optional but recommended)
+
+The Kubernetes scheduler usually assumes swap is disabled so node resource accounting stays predictable.
+
+```bash
+# Disable immediately
+sudo swapoff -a
+
+# Inspect /etc/fstab and comment out swap entries if you want it persistent
+lsblk -f
+grep -n 'swap' /etc/fstab
+```
+
+#### 1.3 Load kernel modules and sysctl parameters
+
+```bash
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+cat <<'EOF' | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+
+cat <<'EOF' | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+EOF
+
+sudo sysctl --system
+```
+
+### Step 2: Install k3s
+
+Download and inspect the installer script before running it (avoid blind `curl | sh`):
+
+```bash
+curl -sfL https://get.k3s.io -o /tmp/install-k3s.sh
+less /tmp/install-k3s.sh
+sudo sh /tmp/install-k3s.sh
+```
+
+Once complete, `k3s.service` starts automatically and is enabled on boot.
+
+### Step 3: Verify cluster status
+
+```bash
+sudo systemctl status k3s
+sudo k3s kubectl get node
+```
+
+Your node should report status `Ready`.
+
+### Step 4: Configure local kubectl access
+
+k3s writes its kubeconfig to `/etc/rancher/k3s/k3s.yaml`.
+
+```bash
+mkdir -p "$HOME/.kube"
+sudo cp /etc/rancher/k3s/k3s.yaml "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+chmod 600 "$HOME/.kube/config"
+
+kubectl get node
+```
+
+### Step 5: Deploy a sample workload
+
+```bash
+kubectl create deployment nginx-test --image=nginx:alpine
+kubectl get pods
+kubectl expose deployment nginx-test --port=80 --type=NodePort
+kubectl get service nginx-test
+```
+
+Find the mapped NodePort in the `PORT(S)` column (for example `80:31234/TCP`), then visit `http://<server-ip>:31234`. Clean up afterwards with:
+
+```bash
+kubectl delete service nginx-test
+kubectl delete deployment nginx-test
+```
+
+---
+
+## Option 2: Standard cluster with kubeadm + containerd
+
+For multi-node production clusters or certification study:
+
+1. **Container runtime**: Install `containerd` and set `SystemdCgroup = true` in `/etc/containerd/config.toml` to align with Debian 13's systemd cgroup v2 hierarchy.
+2. **Signed Kubernetes repository (`pkgs.k8s.io`)**: Add the deb822 `.sources` entry and GPG key for your target minor version (e.g., `v1.34`), install `kubelet`, `kubeadm`, and `kubectl`, and hold them with `sudo apt-mark hold kubelet kubeadm kubectl`.
+3. **Bootstrap the control plane**: Run `sudo kubeadm init --pod-network-cidr=<CIDR>` matching your CNI plugin (Flannel, Cilium, or Calico), then apply the CNI manifest.
+4. **Firewalling**: Allow `6443/tcp` (API server), `10250/tcp` (kubelet), and your CNI's tunnel ports in `nftables` / `ufw`; never expose the API server unguarded to the public internet.
+
+## Related pages
+
+- [Docker Guide](/en/server/docker)
+- [Podman Guide](/en/server/podman)
+- [Server Security](/en/server/security)
+- [Reverse Proxy](/en/server/reverse-proxy)

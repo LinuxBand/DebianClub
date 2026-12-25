@@ -308,7 +308,7 @@ Debian's major version upgrade process is very reliable, but it still requires c
     *   This is the core step of the upgrade. You need to replace all instances of the release codename `bookworm` (Debian 12) with `trixie` (Debian 13) in your software sources.
     *   `sudo nano /etc/apt/sources.list`
     *   Use the editor's replace function to change all `bookworm` strings to `trixie`.
-    *   Check and modify other source files in the `/etc/apt/sources.list.d/` directory as well. Debian 13 switches to the deb822 format by default, so a freshly installed system may keep its sources in `/etc/apt/sources.list.d/debian.sources` — check that file too.
+    *   Check and modify other source files in the `/etc/apt/sources.list.d/` directory as well. The Debian 13 installer still writes the classic `/etc/apt/sources.list` by default, while cloud images, official containers, and manually migrated systems often use `/etc/apt/sources.list.d/debian.sources` (deb822 format) — check both locations.
 
 3.  **Begin the upgrade process**:
     *   **Step 1: Update package lists**
@@ -336,4 +336,17 @@ Debian's major version upgrade process is very reliable, but it still requires c
 
 5.  **Verify and clean up**:
     *   After rebooting, run `lsb_release -a`. The output should show `Distributor ID: Debian`, `Release: 13`.
-    *   Finally, you can run `sudo apt autoremove` to clean up old packages that are no longer needed. 
+    *   Finally, you can run `sudo apt autoremove` to clean up old packages that are no longer needed.
+
+## Installation & Hardware Quick Checklist
+
+When troubleshooting installer issues on Debian 13:
+
+- **Cannot boot from USB**: Enable USB boot in UEFI/BIOS, verify boot order and Secure Boot, re-check the ISO SHA512 checksum, and try another USB port or flashing tool.
+- **Black screen or garbled display**: Press `e` in GRUB and temporarily append `nomodeset` to the `linux` line, or pick `Safe graphics mode`; install proper graphics drivers and firmware after booting.
+- **Network or audio not detected**: Identify hardware IDs via `lspci -nnk` and `lsusb`, then install `firmware-iwlwifi`, `firmware-realtek`, `firmware-brcm80211`, or `firmware-atheros`. Debian 13 uses **PipeWire** by default for audio (`wpctl status` / `systemctl --user status pipewire`) rather than legacy PulseAudio.
+- **Drive not detected**: Switch SATA/NVMe controller mode from RAID to AHCI in UEFI/BIOS and inspect `lsblk -f` and `dmesg | grep -iE 'nvme|sata|ahci'`.
+- **EFI & GRUB repair**: Ensure the EFI System Partition is FAT32 (512 MB recommended) with `boot, esp` flags, mounted at `/boot/efi`, then run `grub-install` and `update-grub` from a Live USB `chroot`.
+- **Disk space & clock**: Check space with `df -h`; manage time with `timedatectl status` and `systemd-timesyncd` (for Windows dual-boot clock drift, run `sudo timedatectl set-local-rtc 1 --adjust-system-clock`).
+- **Memory & logs**: Run `memtest86+` for memory faults; inspect `/var/log/installer/`, `/var/log/apt/history.log`, `/var/log/dpkg.log`, and `journalctl -b`.
+- **Related pages**: [BIOS Settings](/en/basics/bios-settings), [Create Boot Media](/en/basics/bootable-media), [System Recovery](/en/troubleshooting/recovery), and [FAQ](/en/troubleshooting/faq).

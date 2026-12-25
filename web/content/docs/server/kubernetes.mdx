@@ -1,6 +1,124 @@
 ---
-title: "Kubernetes (K8s) 部署"
-description: "了解在 Debian 上部署和管理 Kubernetes 集群的基础知识，为您的容器化应用提供强大的编排能力。"
+title: "Kubernetes (K8s) 部署指南"
+description: "在 Debian 13 服务器上部署 Kubernetes 集群：使用 k3s 快速搭建轻量集群，并说明 kubeadm 与 containerd 的生产部署要点。"
 ---
 
-本指南将介绍使用 `kubeadm` 等工具在 Debian 上初始化一个基础的 Kubernetes 集群。 
+本指南介绍在 Debian 13 上部署 Kubernetes 集群的两种常用路线：使用 **k3s** 快速搭建轻量集群（适合学习、开发、边缘节点与小型自托管环境），以及使用 **kubeadm + containerd** 部署标准集群的要点。
+
+## 什么是 Kubernetes 与 k3s？
+
+- **Kubernetes (K8s)**：开源容器编排平台，用于自动部署、扩缩容和管理容器化应用。
+- **k3s**：通过 CNCF 认证的轻量级 Kubernetes 发行版，打包为单个二进制文件，移除了非默认历史组件，资源占用极小（建议最低 512 MB–1 GB 内存），安装与升级都很省心。
+
+---
+
+## 路线一：使用 k3s 快速部署（推荐入门）
+
+### 步骤 1：系统准备
+
+#### 1.1 更新系统
+
+```bash
+sudo apt update && sudo apt upgrade -y
+```
+
+#### 1.2 关闭 Swap（可选但推荐）
+
+Kubernetes 调度器通常不将 Swap 计入节点可用内存，关闭 Swap 可使资源行为更可预测。
+
+```bash
+# 临时关闭
+sudo swapoff -a
+
+# 永久关闭：确认 /etc/fstab 中的 swap 行后按需注释
+lsblk -f
+grep -n 'swap' /etc/fstab
+```
+
+#### 1.3 加载内核模块与网络参数
+
+```bash
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+cat <<'EOF' | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+
+cat <<'EOF' | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+EOF
+
+sudo sysctl --system
+```
+
+### 步骤 2：安装 k3s
+
+建议先下载官方安装脚本检查内容，再执行安装（避免盲目执行 `curl | sh`）：
+
+```bash
+curl -sfL https://get.k3s.io -o /tmp/install-k3s.sh
+less /tmp/install-k3s.sh
+sudo sh /tmp/install-k3s.sh
+```
+
+安装完成后，`k3s.service` 会自动启动并设置开机自启。
+
+### 步骤 3：验证集群状态
+
+```bash
+sudo systemctl status k3s
+sudo k3s kubectl get node
+```
+
+正常情况下节点状态会显示为 `Ready`。
+
+### 步骤 4：配置本地 kubectl 访问
+
+k3s 的 kubeconfig 位于 `/etc/rancher/k3s/k3s.yaml`。
+
+```bash
+mkdir -p "$HOME/.kube"
+sudo cp /etc/rancher/k3s/k3s.yaml "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+chmod 600 "$HOME/.kube/config"
+
+kubectl get node
+```
+
+### 步骤 5：部署示例应用
+
+```bash
+kubectl create deployment nginx-test --image=nginx:alpine
+kubectl get pods
+kubectl expose deployment nginx-test --port=80 --type=NodePort
+kubectl get service nginx-test
+```
+
+在 `PORT(S)` 列找到映射出的 NodePort（如 `80:31234/TCP`），即可通过 `http://<服务器IP>:31234` 访问。测试完成后可清理：
+
+```bash
+kubectl delete service nginx-test
+kubectl delete deployment nginx-test
+```
+
+---
+
+## 路线二：使用 kubeadm + containerd 部署标准集群
+
+生产多节点集群或学习官方认证（CKA）时，通常选择标准 `kubeadm` 路线：
+
+1. **安装运行时**：安装 Debian 仓库或官方源的 `containerd`，并将 `/etc/containerd/config.toml` 中的 `SystemdCgroup` 设为 `true`，确保与 Debian 13 的 systemd cgroup v2 一致。
+2. **添加 Kubernetes 官方签名仓库（`pkgs.k8s.io`）**：按目标次版本（如 `v1.34`）写入 deb822 `.sources` 文件与 GPG 密钥，安装 `kubelet`、`kubeadm`、`kubectl` 并用 `sudo apt-mark hold kubelet kubeadm kubectl` 锁定版本避免意外升级。
+3. **初始化控制平面**：按实际 Pod 网络插件（如 Flannel / Cilium / Calico）要求执行 `sudo kubeadm init --pod-network-cidr=<CIDR>`，再应用对应的 CNI 清单。
+4. **防火墙与端口**：若启用 `nftables` / `ufw`，放行控制平面 `6443/tcp`、kubelet `10250/tcp` 及所选 CNI 需要的隧道端口，避免把 API Server 直接暴露到公网。
+
+## 相关页面
+
+- [Docker 指南](/server/docker)
+- [Podman 指南](/server/podman)
+- [防火墙与安全](/server/security)
+- [反向代理](/server/reverse-proxy)

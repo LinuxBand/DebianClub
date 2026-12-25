@@ -260,4 +260,47 @@ DNS acts like the internet's phone book, responsible for translating easy-to-rem
         *   In the "DNS" field that appears, enter your desired DNS servers, separated by commas (e.g., `8.8.8.8, 1.1.1.1`).
         *   Save and reconnect. NetworkManager will now write these DNS servers to `/etc/resolv.conf`.
     *   **For Server (`/etc/network/interfaces`)**:
-        *   Add a `dns-nameservers` line to your static IP configuration as shown in the static IP section above. 
+        *   Add a `dns-nameservers` line to your static IP configuration as shown in the static IP section above.
+
+## Modern Debian 13 Network Diagnostics
+
+Use modern tools shipped with Debian 13 when debugging Ethernet, Wi-Fi, DNS, ports, or firewall rules (**avoid legacy `ifconfig`, `route -n`, and `systemd-resolve --status`**):
+
+```bash
+# Interfaces, links, and IP addresses
+ip -br addr
+ip link show
+sudo ethtool <iface>        # requires ethtool
+
+# Routing table and default gateway
+ip route show
+ip route get 1.1.1.1
+
+# Listening ports and sockets (replaces netstat)
+ss -tulnp
+
+# DNS resolution
+resolvectl status           # when systemd-resolved is active
+cat /etc/resolv.conf
+dig deb.debian.org          # requires dnsutils
+
+# NetworkManager connections
+nmcli general status
+nmcli device status
+nmcli connection show
+sudo systemctl status NetworkManager
+
+# Reachability and path tracing
+ping -c 4 deb.debian.org
+mtr -rwz deb.debian.org     # requires mtr-tiny
+nc -zv deb.debian.org 443
+
+# Firewall rules (Debian 13 defaults to nftables)
+sudo nft list ruleset
+```
+
+### Troubleshooting Order
+
+1. **Link & driver**: Verify the interface is `UP` in `ip link`. For missing Wi-Fi firmware, inspect `lspci -nnk` / `lsusb` and install the matching package (`firmware-iwlwifi`, `firmware-realtek`, etc.).
+2. **Address & gateway**: If `ip -br addr` lacks an IP, check DHCP leases and `journalctl -u NetworkManager -b` (or `systemctl status networking` on servers).
+3. **DNS & firewall**: If IP pings work but hostnames fail, inspect `/etc/resolv.conf` and `resolvectl status`. If a service port is unreachable remotely, check whether `ss -tulnp` shows it bound only to `127.0.0.1` and review `sudo nft list ruleset`.

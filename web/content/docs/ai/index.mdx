@@ -22,6 +22,7 @@ description: "Debian 上 AI 工具的安装与使用指南，涵盖编码助手�
 | 工具 | 说明 | 开源 | 安装方式 |
 |------|------|------|----------|
 | [Claude Code](/ai/claude-code) | Anthropic 官方终端 AI 编码工具 | 否 | 安装脚本 / npm |
+| [Codex CLI](/ai/codex) | OpenAI 开源终端 AI 编码工具 | 是 | npm |
 | [Aider](/ai/aider) | AI 配对编程 CLI，支持多模型 | 是 | pip |
 | [OpenCode](/ai/opencode) | 开源终端 AI 编码代理 | 是 | 安装脚本 / npm |
 | [Cline](/ai/cline) | VS Code 自主编码代理（500 万+用户） | 是 | VS Code 扩展 |
@@ -79,7 +80,7 @@ description: "Debian 上 AI 工具的安装与使用指南，涵盖编码助手�
 
 ### Node.js
 
-Claude Code、OpenCode、Gemini CLI 等工具通常需要 Node.js 18+。先检查 Debian 仓库版本是否满足目标工具要求：
+Claude Code、Codex CLI、OpenCode、Gemini CLI 等工具通常需要 Node.js 20+（Node.js 18 已停止维护 EOL）。Debian 13 仓库自带 Node.js 20.19，部分工具推荐 Node.js 22 LTS。先检查 Debian 仓库版本是否满足目标工具要求：
 
 ```bash
 apt-cache policy nodejs npm

@@ -314,4 +314,47 @@ SSH 的主配置文件是 `/etc/ssh/sshd_config`。对于初次使用，默认�
 
 *   **从 Windows 连接**：
     *   **现代 Windows (Windows 10/11)**：已经内置了 OpenSSH 客户端。直接打开 PowerShell 或命令提示符 (CMD)，使用和 Linux/macOS 完全相同的 `ssh` 命令。
-    *   **使用第三方客户端**：可以使用经典的 PuTTY、MobaXterm、Xshell 等图形化 SSH 客户端。在主机名处输入 IP 地址，端口处输入端口号，然后点击连接。 
+    *   **使用第三方客户端**：可以使用经典的 PuTTY、MobaXterm、Xshell 等图形化 SSH 客户端。在主机名处输入 IP 地址，端口处输入端口号，然后点击连接。
+
+## 现代 Debian 13 网络诊断速查
+
+排查有线、Wi-Fi、DNS、端口或防火墙问题时，优先使用 Debian 13 内置的现代工具（**不要再使用已废弃的 `ifconfig`、`route -n` 或 `systemd-resolve --status`**）：
+
+```bash
+# 接口、链路与 IP 地址
+ip -br addr
+ip link show
+sudo ethtool <iface>        # 需安装 ethtool
+
+# 路由与默认网关
+ip route show
+ip route get 1.1.1.1
+
+# 监听端口与连接状态（替代 netstat）
+ss -tulnp
+
+# DNS 解析（按实际栈选择）
+resolvectl status           # 若启用 systemd-resolved
+cat /etc/resolv.conf
+dig deb.debian.org          # 需安装 dnsutils
+
+# NetworkManager 连接管理
+nmcli general status
+nmcli device status
+nmcli connection show
+sudo systemctl status NetworkManager
+
+# 连通性与路径追踪
+ping -c 4 deb.debian.org
+mtr -rwz deb.debian.org     # 需安装 mtr-tiny
+nc -zv deb.debian.org 443
+
+# 防火墙规则（Debian 13 默认使用 nftables）
+sudo nft list ruleset
+```
+
+### 常见排障顺序
+
+1. **看物理链路与驱动**：确认 `ip link` 中接口是否 `UP`；无线网卡缺失固件时先用 `lspci -nnk` / `lsusb` 确认芯片型号并安装 `firmware-iwlwifi` / `firmware-realtek` 等对应包。
+2. **看地址与网关**：`ip -br addr` 无 IPv4/IPv6 地址时检查 DHCP 与 `journalctl -u NetworkManager -b`（服务端检查 `systemctl status networking`）。
+3. **看 DNS 与防火墙**：能 `ping` 通 IP 却无法解析域名时重点排查 `/etc/resolv.conf` 与 `resolvectl status`；服务端口无法从外部访问时用 `ss -tulnp` 确认是否只监听了 `127.0.0.1`，并用 `sudo nft list ruleset` 检查防火墙策略。

@@ -1,0 +1,9 @@
+# Canonical redirects for merged duplicate documentation pages
+/server/k8s /server/kubernetes 301
+/en/server/k8s /en/server/kubernetes 301
+/troubleshooting/network-issues /troubleshooting/networking 301
+/en/troubleshooting/network-issues /en/troubleshooting/networking 301
+/troubleshooting/installation-issues /troubleshooting/installation-boot 301
+/en/troubleshooting/installation-issues /en/troubleshooting/installation-boot 301
+/troubleshooting/other-questions /troubleshooting/others 301
+/en/troubleshooting/other-questions /en/troubleshooting/others 301

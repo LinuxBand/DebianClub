@@ -1,0 +1,650 @@
+---
+title: "Driver Issues"
+description: "Guide to troubleshooting hardware drivers on Debian 13"
+---
+
+This guide helps you diagnose and resolve hardware driver issues on Debian 13.
+
+## 🖥️ Graphics Driver Issues
+
+### NVIDIA GPUs
+
+```bash
+# Detect NVIDIA graphics hardware
+lspci | grep -i nvidia
+
+# Install the proprietary NVIDIA driver
+sudo apt update
+sudo apt install nvidia-driver
+
+# Verify driver status
+nvidia-smi
+glxinfo | grep "OpenGL renderer"
+
+# Reinstall if problems occur
+sudo apt purge nvidia-*
+sudo apt autoremove
+sudo apt install nvidia-driver
+
+# Check DKMS module build status
+sudo dkms status
+```
+
+### AMD GPUs
+
+```bash
+# Detect AMD/Radeon graphics hardware
+lspci | grep -i amd
+lspci | grep -i radeon
+
+# Install open-source VA-API / VDPAU drivers (recommended)
+sudo apt install mesa-va-drivers mesa-vdpau-drivers
+
+# Optional proprietary driver from AMD website
+# Download AMDGPU-PRO installer from AMD
+# sudo ./amdgpu-install --usecase=workstation
+
+# Verify driver and hardware acceleration
+glxinfo | grep "OpenGL renderer"
+vainfo  # Check VA-API hardware acceleration
+```
+
+### Intel Integrated Graphics
+
+```bash
+# Detect Intel graphics hardware
+lspci | grep -i intel
+
+# Install Intel media and Mesa drivers
+sudo apt install intel-media-va-driver
+sudo apt install mesa-va-drivers
+
+# Verify driver status
+glxinfo | grep -i intel
+vainfo
+```
+
+### General Graphics Troubleshooting
+
+```bash
+# If the graphical desktop fails to start, boot to text mode
+# Append this kernel parameter in GRUB:
+systemd.unit=multi-user.target
+
+# Inspect Xorg logs for errors
+sudo cat /var/log/Xorg.0.log | grep -i error
+
+# Reconfigure Xorg
+sudo dpkg-reconfigure xserver-xorg
+
+# Restart your display manager
+sudo systemctl restart gdm3
+sudo systemctl restart lightdm
+```
+
+## 🎵 Audio Driver Issues
+
+### Checking Audio Hardware
+
+```bash
+# List audio devices and sinks
+lspci | grep -i audio
+aplay -l
+pactl list sinks
+
+# Check loaded sound kernel modules and cards
+lsmod | grep snd
+cat /proc/asound/cards
+```
+
+### PulseAudio Issues
+
+On Debian 13, PipeWire (with `pipewire-pulse`) is the default audio server for GNOME and most desktops; use `systemctl --user restart pipewire pipewire-pulse` if PipeWire is active.
+
+```bash
+# Restart PulseAudio
+systemctl --user restart pulseaudio
+
+# Reset PulseAudio user configuration
+rm -rf ~/.config/pulse
+systemctl --user restart pulseaudio
+
+# Install graphical volume control
+sudo apt install pavucontrol
+
+# Check PulseAudio daemon status
+pulseaudio --check -v
+```
+
+### ALSA Configuration
+
+```bash
+# Inspect ALSA version and mixer levels
+cat /proc/asound/version
+alsamixer
+
+# Unmute master output and set volume
+amixer sset Master unmute
+amixer sset 'Master',0 80%
+
+# Set a default sound card
+cat > ~/.asoundrc << 'EOF'
+defaults.pcm.card 0
+defaults.ctl.card 0
+EOF
+```
+
+### Sound Kernel Module Issues
+
+```bash
+# Reload the Intel HDA module
+sudo modprobe -r snd_hda_intel
+sudo modprobe snd_hda_intel
+
+# Specify a model option
+echo 'options snd_hda_intel model=auto' | sudo tee -a /etc/modprobe.d/alsa-base.conf
+
+# Inspect codec details
+cat /proc/asound/card*/codec* | grep -i model
+```
+
+## 📶 Wi-Fi Driver Issues
+
+### Checking Wireless Hardware
+
+```bash
+# List wireless adapters and interfaces
+lspci | grep -i wireless
+lsusb | grep -i wireless
+ip link show
+
+# Check radio blocks and wireless status
+rfkill list
+iwconfig  # Legacy (wireless-tools); prefer 'iw dev' on Debian 13
+```
+
+### Common Wi-Fi Chipset Firmware
+
+```bash
+# Intel Wi-Fi
+sudo apt install firmware-iwlwifi
+
+# Realtek Wi-Fi
+sudo apt install firmware-realtek
+
+# Broadcom Wi-Fi
+sudo apt install firmware-b43-installer
+sudo apt install firmware-brcm80211
+
+# Restart NetworkManager after installing firmware
+sudo systemctl restart NetworkManager
+```
+
+### Fixing Wi-Fi Problems
+
+```bash
+# Unblock soft-blocked wireless radios
+sudo rfkill unblock wifi
+
+# Cycle the wireless interface
+sudo ip link set wlan0 down
+sudo ip link set wlan0 up
+
+# Scan for available networks
+sudo iwlist scan  # Legacy (wireless-tools); prefer 'sudo iw dev wlan0 scan' on Debian 13
+
+# Reload the Wi-Fi kernel module
+sudo modprobe -r iwlwifi
+sudo modprobe iwlwifi
+```
+
+## 🖨️ Printer Drivers
+
+### CUPS Printing System
+
+```bash
+# Install CUPS
+sudo apt install cups cups-client
+
+# Enable and start CUPS
+sudo systemctl enable cups
+sudo systemctl start cups
+
+# Add your user to the lpadmin group
+sudo usermod -a -G lpadmin $USER
+
+# Open the CUPS web interface in a browser:
+# http://localhost:631
+```
+
+### Installing Vendor Drivers
+
+```bash
+# HP printers
+sudo apt install hplip hplip-gui
+hp-setup
+
+# Canon printers
+sudo apt install printer-driver-canon
+sudo apt install printer-driver-gutenprint
+
+# Epson printers
+sudo apt install printer-driver-epson
+sudo apt install escputil
+
+# Brother printers
+# Download the model-specific .deb package from Brother's website
+```
+
+### Printer Troubleshooting
+
+```bash
+# Check print queue status
+lpstat -p
+lpq
+
+# Clear pending print jobs
+cancel -a
+
+# Restart CUPS
+sudo systemctl restart cups
+
+# Verify USB printer connection
+sudo lsusb | grep -i printer
+dmesg | grep -i usb
+```
+
+## 📹 Webcam Drivers
+
+### Checking Camera Hardware
+
+```bash
+# Detect USB cameras and Video4Linux devices
+lsusb | grep -i camera
+v4l2-ctl --list-devices
+
+# Install Video4Linux utilities
+sudo apt install v4l-utils
+
+# Test the camera
+cheese    # GNOME camera app
+guvcview  # Lightweight V4L2 viewer
+```
+
+### UVC Camera Support
+
+```bash
+# Load the UVC kernel module
+sudo modprobe uvcvideo
+
+# Check /dev/video* nodes
+ls -la /dev/video*
+
+# Query capabilities of the first camera device
+v4l2-ctl --device=/dev/video0 --all
+```
+
+### Camera Permission Issues
+
+```bash
+# Add your user to the video group
+sudo usermod -a -G video $USER
+
+# Check device permissions
+ls -la /dev/video*
+
+# Temporarily grant broad access for testing
+sudo chmod 666 /dev/video*
+```
+
+## 🖱️ Input Device Drivers
+
+### Mouse and Keyboard
+
+```bash
+# Inspect input devices
+cat /proc/bus/input/devices
+xinput list
+
+# Adjust mouse acceleration (X11)
+xinput set-prop "Device Name" "libinput Accel Speed" 0.5
+
+# Reconfigure keyboard layout
+sudo dpkg-reconfigure keyboard-configuration
+setxkbmap us  # Set US layout temporarily
+```
+
+### Touchpad Issues
+
+```bash
+# Locate touchpad device name
+xinput list | grep -i touchpad
+
+# Enable or disable the touchpad
+xinput enable "Touchpad Device Name"
+xinput disable "Touchpad Device Name"
+
+# Configure touchpad behavior (legacy synaptics driver)
+sudo apt install synaptics
+syndaemon -t -k -i 2 -d  # Disable touchpad briefly while typing
+```
+
+### Game Controllers
+
+```bash
+# Detect connected controllers
+cat /proc/bus/input/devices
+jstest /dev/input/js0
+
+# Install joystick testing tools
+sudo apt install joystick jstest-gtk
+
+# Xbox controller support
+sudo apt install xpad
+
+# PlayStation controller support
+sudo apt install ds4drv
+```
+
+## 💾 Storage Device Drivers
+
+### Hard Drives and SSDs
+
+```bash
+# Inspect block devices and SMART health
+lsblk
+fdisk -l
+smartctl -a /dev/sda
+
+# List supported filesystems
+cat /proc/filesystems
+
+# Install additional filesystem utilities
+sudo apt install ntfs-3g exfat-fuse  # On Debian 13, exFAT is native in the kernel; install exfatprogs for tools
+```
+
+### USB Storage Devices
+
+```bash
+# Detect USB storage devices
+lsusb
+dmesg | grep -i usb
+
+# Reload the usb_storage module
+sudo modprobe -r usb_storage
+sudo modprobe usb_storage
+
+# Mount a USB partition manually
+sudo mkdir /mnt/usb
+sudo mount /dev/sdb1 /mnt/usb
+```
+
+### Network Storage
+
+```bash
+# NFS client support
+sudo apt install nfs-common
+
+# SMB/CIFS client support
+sudo apt install cifs-utils
+
+# Mount network shares
+sudo mount -t nfs server:/path /mnt/nfs
+sudo mount -t cifs //server/share /mnt/smb -o username=user
+```
+
+## 🌐 Network Drivers
+
+### Wired Ethernet
+
+```bash
+# Inspect network links and Ethernet settings
+ip link show
+ethtool eth0
+
+# Check PCI hardware and loaded network driver modules
+lspci | grep -i ethernet
+lsmod | grep -i ethernet
+
+# Reload a wired NIC kernel module (example: Intel e1000e)
+sudo modprobe -r e1000e
+sudo modprobe e1000e
+```
+
+### Network Configuration Issues
+
+```bash
+# Restart networking services
+sudo systemctl restart networking
+sudo systemctl restart NetworkManager
+
+# Check NetworkManager status and connections
+nmcli device status
+nmcli connection show
+
+# Cycle NetworkManager networking
+sudo nmcli networking off
+sudo nmcli networking on
+```
+
+## 🔧 Firmware and Microcode
+
+### CPU Microcode
+
+```bash
+# Intel CPU microcode
+sudo apt install intel-microcode
+
+# AMD CPU microcode
+sudo apt install amd64-microcode
+
+# Verify loaded microcode version
+dmesg | grep microcode
+cat /proc/cpuinfo | grep microcode
+```
+
+### Firmware Packages
+
+```bash
+# Install common firmware packages (ensure non-free-firmware is enabled in APT sources on Debian 13)
+sudo apt install firmware-linux firmware-linux-nonfree
+
+# Vendor-specific firmware packages
+sudo apt install firmware-realtek  # Realtek devices
+sudo apt install firmware-iwlwifi  # Intel Wi-Fi
+sudo apt install firmware-atheros  # Atheros Wi-Fi
+
+# Check for missing firmware messages
+dmesg | grep -i firmware
+journalctl | grep -i firmware
+```
+
+## 📱 USB and Bluetooth Devices
+
+### USB Device Issues
+
+```bash
+# Inspect USB topology and descriptors
+lsusb -v
+usb-devices
+
+# Rebind an xHCI USB controller (replace PCI address with yours)
+echo '0000:00:14.0' | sudo tee /sys/bus/pci/drivers/xhci_hcd/unbind
+echo '0000:00:14.0' | sudo tee /sys/bus/pci/drivers/xhci_hcd/bind
+
+# Add your user to the plugdev group
+sudo usermod -a -G plugdev $USER
+```
+
+### Bluetooth Drivers
+
+```bash
+# Detect Bluetooth adapters
+lsusb | grep -i bluetooth
+hciconfig  # Legacy BlueZ tool; prefer 'bluetoothctl list' on Debian 13
+
+# Install Bluetooth stack and utilities
+sudo apt install bluetooth bluez bluez-tools
+
+# Enable and start Bluetooth service
+sudo systemctl enable bluetooth
+sudo systemctl start bluetooth
+
+# Restart Bluetooth and clear rfkill blocks
+sudo service bluetooth restart
+rfkill unblock bluetooth
+```
+
+## 🛠️ Driver Debugging Tools
+
+### Hardware Information Tools
+
+```bash
+# Install diagnostic utilities
+sudo apt install lshw inxi hwinfo
+
+# Summarize hardware details
+sudo lshw -short
+inxi -Fxz
+sudo hwinfo --short
+
+# Inspect PCI devices and bound kernel drivers
+lspci -v
+lspci -k  # Show kernel driver in use
+```
+
+### Kernel Module Management
+
+```bash
+# List loaded modules
+lsmod
+
+# Load a kernel module
+sudo modprobe module_name
+
+# Unload a kernel module
+sudo modprobe -r module_name
+
+# Blacklist a module from auto-loading
+echo 'blacklist module_name' | sudo tee -a /etc/modprobe.d/blacklist.conf
+
+# Show module metadata and parameters
+modinfo module_name
+```
+
+### Log Analysis
+
+```bash
+# Search kernel ring buffer for errors
+dmesg | grep -i error
+dmesg | grep -i fail
+
+# Search systemd journal for errors and module loading logs
+journalctl -p err
+journalctl -u systemd-modules-load
+
+# Follow logs in real time
+journalctl -f
+dmesg -w
+```
+
+## 🔄 Updating and Rolling Back Drivers
+
+### Kernel Updates
+
+```bash
+# Check the running kernel version
+uname -r
+
+# Install the latest Debian amd64 kernel metapackage
+sudo apt update
+sudo apt install linux-image-amd64
+
+# List installed kernel image packages
+dpkg --list | grep linux-image
+
+# Remove an older kernel package
+sudo apt remove linux-image-6.1.0-x-amd64
+```
+
+### Rolling Back Drivers
+
+```bash
+# List installed packages matching "driver"
+apt list --installed | grep driver
+
+# Downgrade a package to a specific version
+sudo apt install package=version
+
+# Hold a package at its current version
+sudo apt-mark hold package-name
+
+# Remove a version hold
+sudo apt-mark unhold package-name
+```
+
+## 📝 Preventive Maintenance
+
+### Automated Hardware Check Script
+
+```bash
+# Create a hardware status script
+cat > ~/bin/hardware-check.sh << 'EOF'
+#!/bin/bash
+echo "=== Hardware Status Check ==="
+echo "Graphics driver:"
+lspci | grep VGA
+glxinfo | grep "OpenGL renderer" 2>/dev/null || echo "OpenGL unavailable"
+
+echo -e "\nAudio devices:"
+aplay -l | grep card || echo "No audio devices found"
+
+echo -e "\nNetwork interfaces:"
+ip link show | grep "state UP" || echo "No active network interfaces"
+
+echo -e "\nStorage devices:"
+lsblk | grep disk
+
+echo -e "\nUSB devices:"
+lsusb | wc -l | awk '{print $1 " USB devices"}'
+
+echo -e "\nFirmware errors:"
+dmesg | grep -i "firmware.*fail" | wc -l | awk '{print $1 " firmware errors"}'
+EOF
+
+chmod +x ~/bin/hardware-check.sh
+```
+
+### Routine Maintenance Script
+
+```bash
+# Create a driver and firmware maintenance script
+cat > ~/bin/driver-maintenance.sh << 'EOF'
+#!/bin/bash
+# Update installed packages
+sudo apt update && sudo apt upgrade -y
+
+# Reinstall/update firmware packages
+sudo apt install --reinstall firmware-linux firmware-linux-nonfree
+
+# Rebuild DKMS kernel modules
+sudo dkms autoinstall
+
+# Check for failed systemd units
+systemctl --failed
+EOF
+
+chmod +x ~/bin/driver-maintenance.sh
+```
+
+## Next Steps
+
+Once your driver issues are resolved, continue with:
+
+1. [Performance Optimization](/en/troubleshooting/performance) - Tune overall system performance
+2. [Network Troubleshooting](/en/troubleshooting/networking) - Resolve networking problems
+3. [System Recovery](/en/troubleshooting/recovery) - Prepare recovery procedures
+
+---
+
+**Driver issues resolved?** [Continue to Performance Optimization →](/en/troubleshooting/performance)

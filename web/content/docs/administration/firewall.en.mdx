@@ -1,0 +1,353 @@
+---
+title: "Firewall Configuration"
+description: "Guide to configuring firewalls on Debian 13 using UFW and iptables"
+---
+
+This guide covers how to configure and manage firewalls on Debian 13 to protect your system.
+
+## 🔥 UFW Firewall
+
+### Installing and Enabling UFW
+
+```bash
+# Install UFW
+sudo apt install ufw
+
+# Enable the firewall
+sudo ufw enable
+
+# Check firewall status
+sudo ufw status verbose
+```
+
+### Basic Rule Configuration
+
+```bash
+# Set default policies
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+# Allow SSH
+sudo ufw allow ssh
+sudo ufw allow 22
+
+# Allow HTTP and HTTPS
+sudo ufw allow 80
+sudo ufw allow 443
+
+# Allow traffic from a specific IP
+sudo ufw allow from 192.168.1.100
+
+# List numbered rules
+sudo ufw status numbered
+
+# Delete a rule by number
+sudo ufw delete 2
+```
+
+## 🛡️ Advanced UFW Configuration
+
+### Port Ranges and Protocols
+
+```bash
+# Allow a port range
+sudo ufw allow 1000:2000/tcp
+
+# Specify a protocol
+sudo ufw allow 53/udp
+
+# Rate-limit SSH connection attempts
+sudo ufw limit ssh
+```
+
+### Application Profiles
+
+```bash
+# List available application profiles
+sudo ufw app list
+
+# Allow an application profile
+sudo ufw allow "Apache Full"
+sudo ufw allow "OpenSSH"
+
+# Inspect profile details
+sudo ufw app info "Apache Full"
+```
+
+## 🔧 Advanced iptables Configuration
+
+On Debian 13, `nftables` is the default firewall backend, and `iptables` operates through the `iptables-nft` compatibility layer.
+
+### Viewing iptables Rules
+
+```bash
+# View current filter rules
+sudo iptables -L -n -v
+
+# View the NAT table
+sudo iptables -t nat -L -n -v
+
+# View the mangle table
+sudo iptables -t mangle -L -n -v
+```
+
+### Basic iptables Rules
+
+```bash
+# Allow loopback traffic
+sudo iptables -A INPUT -i lo -j ACCEPT
+
+# Allow established and related connections
+sudo iptables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+
+# Allow SSH
+sudo iptables -A INPUT -p tcp --dport 22 -j ACCEPT
+
+# Drop all other incoming traffic
+sudo iptables -A INPUT -j DROP
+```
+
+### Port Forwarding
+
+```bash
+# Enable IP forwarding
+echo 'net.ipv4.ip_forward=1' | sudo tee -a /etc/sysctl.conf
+
+# Redirect incoming port 8080 to port 80
+sudo iptables -t nat -A PREROUTING -p tcp --dport 8080 -j REDIRECT --to-port 80
+
+# Configure NAT masquerading
+sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+```
+
+## 🚪 Network Access Control
+
+### IP Allowlists and Blocklists
+
+```bash
+# Block an IP with UFW
+sudo ufw deny from 192.168.1.100
+
+# Restrict a service to a specific subnet
+sudo ufw allow from 192.168.1.0/24 to any port 22
+
+# GeoIP blocking (requires extra setup)
+sudo apt install xtables-addons-common
+```
+
+### Service-Specific Rules
+
+```bash
+# Web servers
+sudo ufw allow 'Apache Full'
+sudo ufw allow 'Nginx Full'
+
+# Database servers (restrict by source subnet)
+sudo ufw allow from 192.168.1.0/24 to any port 3306
+sudo ufw allow from 192.168.1.0/24 to any port 5432
+
+# FTP server
+sudo ufw allow 20/tcp
+sudo ufw allow 21/tcp
+sudo ufw allow 1024:65535/tcp  # Passive mode port range
+```
+
+## 📊 Firewall Monitoring
+
+### Logging Configuration
+
+```bash
+# Enable UFW logging
+sudo ufw logging on
+
+# Set logging verbosity
+sudo ufw logging medium
+
+# Monitor the firewall log
+sudo tail -f /var/log/ufw.log
+```
+
+### Connection Monitoring
+
+```bash
+# View listening ports and connections
+ss -tuln
+netstat -tuln  # Legacy alternative (requires net-tools); prefer 'ss -tuln' on Debian 13
+
+# Monitor network bandwidth per process
+sudo apt install nethogs
+sudo nethogs
+
+# Monitor live network connections
+sudo apt install iftop
+sudo iftop
+```
+
+## 🔒 DDoS Protection
+
+### Connection Limits
+
+```bash
+# Limit concurrent connections per IP on port 80
+sudo iptables -A INPUT -p tcp --dport 80 -m connlimit --connlimit-above 10 -j DROP
+
+# Rate-limit new incoming connections on port 80
+sudo iptables -A INPUT -p tcp --dport 80 -m limit --limit 25/minute --limit-burst 100 -j ACCEPT
+```
+
+### Fail2ban Integration
+
+```bash
+# Install Fail2ban
+sudo apt install fail2ban
+
+# Create a local configuration copy
+sudo cp /etc/fail2ban/jail.conf /etc/fail2ban/jail.local
+sudo nano /etc/fail2ban/jail.local
+
+# Enable and start Fail2ban
+sudo systemctl enable fail2ban
+sudo systemctl start fail2ban
+
+# Check Fail2ban status
+sudo fail2ban-client status
+```
+
+## 🔄 Rule Management
+
+### Backup and Restore
+
+```bash
+# Back up UFW rules
+sudo cp -r /etc/ufw /backup/ufw-backup
+
+# Back up iptables rules
+sudo iptables-save > /backup/iptables.rules
+
+# Restore iptables rules
+sudo iptables-restore < /backup/iptables.rules
+```
+
+### Firewall Setup Script
+
+```bash
+# Create a firewall configuration script
+sudo nano /usr/local/bin/firewall-setup.sh
+
+#!/bin/bash
+# Firewall setup script
+
+# Reset existing rules
+ufw --force reset
+
+# Default policies
+ufw default deny incoming
+ufw default allow outgoing
+
+# Essential services
+ufw allow ssh
+ufw allow 80
+ufw allow 443
+
+# Enable the firewall
+ufw --force enable
+
+# Make the script executable
+sudo chmod +x /usr/local/bin/firewall-setup.sh
+```
+
+## 🌐 IPv6 Firewall
+
+### IPv6 UFW Configuration
+
+```bash
+# Enable IPv6 support
+sudo nano /etc/default/ufw
+# Set IPV6=yes
+
+# IPv6 rules
+sudo ufw allow from ::1
+sudo ufw allow out 53/udp
+sudo ufw allow out 80/tcp
+sudo ufw allow out 443/tcp
+```
+
+### IPv6 iptables (`ip6tables`)
+
+```bash
+# View IPv6 rules
+sudo ip6tables -L -n -v
+
+# Basic IPv6 rules
+sudo ip6tables -A INPUT -i lo -j ACCEPT
+sudo ip6tables -A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+sudo ip6tables -A INPUT -p tcp --dport 22 -j ACCEPT
+sudo ip6tables -A INPUT -j DROP
+```
+
+## 🔍 Troubleshooting
+
+### Common Checks
+
+```bash
+# Verify firewall status
+sudo ufw status verbose
+
+# Test port connectivity
+telnet server-ip port
+nc -zv server-ip port
+
+# Search for blocked connections
+sudo grep "BLOCK" /var/log/ufw.log
+
+# Temporarily disable the firewall
+sudo ufw disable
+```
+
+### Debugging Rules
+
+```bash
+# Display numbered rules
+sudo ufw status numbered
+
+# Insert a rule at a specific position
+sudo ufw insert 1 allow from 192.168.1.0/24
+
+# Show rules added by the user
+sudo ufw show added
+```
+
+## 📝 Best Practices
+
+### Security Recommendations
+
+1. **Principle of Least Privilege**: Open only the ports you actually need
+2. **Audit Rules Regularly**: Remove obsolete rules
+3. **Monitor Logs**: Review firewall logs routinely
+4. **Back Up Configuration**: Keep backups of working rulesets
+5. **Test Changes First**: Validate rules before applying them in production
+
+### Performance Optimization
+
+```bash
+# Increase the conntrack table size
+echo 'net.netfilter.nf_conntrack_max = 262144' | sudo tee -a /etc/sysctl.conf
+
+# Tune established TCP timeout
+echo 'net.netfilter.nf_conntrack_tcp_timeout_established = 1200' | sudo tee -a /etc/sysctl.conf
+
+# Apply sysctl settings
+sudo sysctl -p
+```
+
+## Next Steps
+
+Once your firewall is configured, continue with:
+
+1. [Network Configuration](/en/administration/network) - Network security and addressing
+2. [System Services](/en/administration/services) - Secure service management
+3. [Log Management](/en/administration/logs) - Security log analysis
+
+---
+
+**Done configuring the firewall?** [Continue to System Security →](/en/administration/security)

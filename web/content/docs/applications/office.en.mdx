@@ -1,0 +1,655 @@
+---
+title: "Office Software"
+description: "Guide to installing and configuring office software on Debian 13, including LibreOffice, document editors, and productivity tools"
+---
+
+This tutorial explains how to install and configure office software on Debian 13 to meet your daily work and study needs.
+
+## 📊 LibreOffice Suite
+
+### Installing LibreOffice
+
+```bash
+# Install the full LibreOffice suite
+sudo apt update
+sudo apt install libreoffice
+
+# Optional: install Simplified Chinese language pack
+sudo apt install libreoffice-l10n-zh-cn
+
+# Optional: install help documentation
+sudo apt install libreoffice-help-zh-cn
+
+# Install additional fonts
+sudo apt install fonts-noto-cjk fonts-liberation
+```
+
+### LibreOffice Components
+
+| Component | Purpose | Microsoft Office Equivalent |
+|------|------|----------------------|
+| **Writer** | Word processing | Word |
+| **Calc** | Spreadsheets | Excel |
+| **Impress** | Presentations | PowerPoint |
+| **Draw** | Diagramming & drawing | Visio |
+| **Base** | Databases | Access |
+| **Math** | Formula editor | Equation Editor |
+
+### LibreOffice Configuration
+
+#### Interface Language Settings
+
+1. **Open LibreOffice**
+2. **Menu** → **Tools** → **Options**
+3. **Language Settings** → **Languages**
+4. **User interface**: select your preferred language (for example, "English (USA)" or "Chinese (simplified)")
+5. **Restart LibreOffice**
+
+#### Font Configuration
+
+```bash
+# Install Windows-compatible fonts
+sudo apt install ttf-mscorefonts-installer
+
+# Configure font substitution
+# Tools → Options → Fonts
+# Set font substitution rules, for example:
+# SimSun → Liberation Serif
+# SimHei → Liberation Sans
+# KaiTi → Liberation Serif
+```
+
+#### Document Compatibility
+
+```bash
+# Set default document formats
+# Tools → Options → Load/Save → General
+# Document type: choose the corresponding Office document type
+# Always save as: Microsoft Office format (if needed)
+```
+
+### LibreOffice Extensions
+
+#### Grammar Checking Extension
+
+```bash
+# LanguageTool grammar checker
+# 1. Visit https://languagetool.org/
+# 2. Download the LibreOffice extension
+# 3. Tools → Extension Manager → Add
+
+# Improve CJK font rendering
+sudo apt install fonts-wqy-zenhei fonts-wqy-microhei
+```
+
+#### Installing Templates
+
+```bash
+# Create the template directory
+mkdir -p ~/.config/libreoffice/4/user/template
+
+# Import official or custom templates
+# File → Templates → Manage Templates
+# Import your downloaded template files
+```
+
+## 📝 Text Editors
+
+### Vim Configuration
+
+```bash
+# Install Vim
+sudo apt install vim vim-gtk3
+
+# Basic configuration file
+nano ~/.vimrc
+
+# Add basic settings:
+syntax on
+set number
+set tabstop=4
+set shiftwidth=4
+set expandtab
+set autoindent
+colorscheme desert
+```
+
+### Visual Studio Code
+
+```bash
+# Add the Microsoft repository
+wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
+sudo install -o root -g root -m 644 packages.microsoft.gpg /etc/apt/trusted.gpg.d/
+
+# Add the source list entry
+sudo sh -c 'echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list'
+
+# Install VS Code
+sudo apt update
+sudo apt install code
+
+# Recommended extensions:
+# - Chinese (Simplified) Language Pack (optional)
+# - Markdown All in One
+# - GitLens
+# - Prettier - Code formatter
+```
+
+### Atom Editor
+
+```bash
+# Download Atom
+wget -O atom-amd64.deb https://github.com/atom/atom/releases/latest/download/atom-amd64.deb
+
+# Install Atom
+sudo dpkg -i atom-amd64.deb
+sudo apt install -f  # Resolve dependency issues
+
+# Recommended packages:
+# apm install simplified-chinese-menu
+# apm install markdown-preview-enhanced
+```
+
+## 📊 PDF Tools
+
+### PDF Viewers
+
+```bash
+# Evince (GNOME default)
+sudo apt install evince
+
+# Okular (feature-rich)
+sudo apt install okular
+
+# Firefox PDF viewer (built-in)
+# Open PDF files directly in the browser
+
+# Calibre e-book manager
+sudo apt install calibre
+```
+
+### PDF Editing Tools
+
+```bash
+# PDFtk - PDF toolkit
+sudo apt install pdftk
+
+# Merge PDFs
+pdftk file1.pdf file2.pdf cat output merged.pdf
+
+# Split a PDF into single pages
+pdftk input.pdf burst
+
+# PDF Studio (commercial software)
+# Download: https://www.qoppa.com/pdfstudio/
+```
+
+### PDF Creation Tools
+
+```bash
+# Print to PDF from any application
+# File → Print → Print to File → PDF
+
+# Command-line conversion
+sudo apt install pandoc
+
+# Convert Markdown to PDF
+pandoc document.md -o document.pdf
+
+# Convert HTML to PDF
+wkhtmltopdf http://example.com output.pdf
+```
+
+## 📈 Diagrams and Mind Mapping
+
+### Draw.io
+
+```bash
+# Online version
+# Visit: https://app.diagrams.net/
+
+# Desktop installation
+wget https://github.com/jgraph/drawio-desktop/releases/latest/download/drawio-amd64-xxx.deb
+sudo dpkg -i drawio-amd64-xxx.deb
+sudo apt install -f
+```
+
+### FreeMind Mind Mapping
+
+```bash
+# Install FreeMind
+sudo apt install freemind
+
+# Launch FreeMind
+freemind
+
+# Create a mind map
+# File → New
+# Right-click a node → Insert Node
+```
+
+### Dia Diagram Editor
+
+```bash
+# Install Dia
+sudo apt install dia
+
+# Use cases:
+# - Flowcharts
+# - Network diagrams
+# - UML diagrams
+# - Circuit diagrams
+```
+
+## 🗃️ Document Management
+
+### File Manager Enhancements
+
+```bash
+# Nautilus extensions
+sudo apt install nautilus-extensions
+
+# Adds context menu features such as:
+# - Archiving/extracting
+# - Document previews
+# - Batch renaming
+```
+
+### Document Scanning
+
+```bash
+# Simple Scan
+sudo apt install simple-scan
+
+# SANE scanner drivers
+sudo apt install sane-utils
+
+# Detect scanners
+scanimage -L
+
+# Scan documents
+simple-scan
+```
+
+### Document Conversion
+
+```bash
+# Pandoc document converter
+sudo apt install pandoc
+
+# Supported conversions:
+# Markdown ↔ HTML
+# Markdown ↔ PDF
+# Markdown ↔ Word
+# LaTeX ↔ PDF
+
+# Conversion examples
+pandoc input.md -o output.docx
+pandoc input.docx -o output.pdf
+```
+
+## 📊 Data Analysis
+
+### Advanced LibreOffice Calc Features
+
+#### Pivot Tables
+
+1. **Select the data range**
+2. **Insert** → **Pivot Table**
+3. **Drag fields into the corresponding areas**
+4. **Configure calculation options**
+
+#### Creating Charts
+
+```bash
+# Chart types:
+# - Column/Bar chart
+# - Line chart
+# - Pie chart
+# - Scatter plot
+# - Area chart
+
+# Steps to create:
+# 1. Select your data
+# 2. Insert → Chart
+# 3. Choose a chart type
+# 4. Configure chart options
+```
+
+### R Statistical Analysis
+
+```bash
+# Install R
+sudo apt install r-base r-base-dev
+
+# Install RStudio
+wget https://download1.rstudio.org/desktop/debian10/x86_64/rstudio-xxx-amd64.deb
+sudo dpkg -i rstudio-xxx-amd64.deb
+sudo apt install -f
+
+# Basic R packages
+sudo R
+> install.packages(c("ggplot2", "dplyr", "readr"))
+```
+
+## 📋 Note-Taking Apps
+
+### Joplin Notes
+
+```bash
+# Install Joplin
+wget -O - https://raw.githubusercontent.com/laurent22/joplin/dev/Joplin_install_and_update.sh | bash
+
+# Features:
+# - Markdown editing
+# - Cross-platform sync
+# - End-to-end encryption
+# - Plugin support
+```
+
+### Zim Wiki
+
+```bash
+# Install Zim
+sudo apt install zim
+
+# Features:
+# - Desktop wiki
+# - Hierarchical notes
+# - Internal linking
+# - Plugin support
+```
+
+### Obsidian
+
+```bash
+# Download Obsidian
+wget https://github.com/obsidianmd/obsidian-releases/releases/download/v0.xx.x/obsidian_0.xx.x_amd64.deb
+
+# Install
+sudo dpkg -i obsidian_0.xx.x_amd64.deb
+sudo apt install -f
+
+# Features:
+# - Knowledge graph
+# - Bidirectional links
+# - Plugin ecosystem
+# - Markdown support
+```
+
+## 🗂️ Project Management
+
+### ProjectLibre
+
+```bash
+# Download ProjectLibre
+wget http://sourceforge.net/projects/projectlibre/files/ProjectLibre/1.9.3/projectlibre_1.9.3-1.deb
+
+# Install
+sudo dpkg -i projectlibre_1.9.3-1.deb
+sudo apt install -f
+
+# Features:
+# - Gantt charts
+# - Resource management
+# - Cost tracking
+# - Project scheduling
+```
+
+### GanttProject
+
+```bash
+# Download GanttProject
+wget https://www.ganttproject.biz/dl/2.8.11/lin
+
+# Extract and run
+tar -xzf ganttproject-2.8.11.tar.gz
+cd ganttproject-2.8.11
+./ganttproject
+```
+
+## 💼 Collaboration Tools
+
+### Thunderbird Email Client
+
+```bash
+# Install Thunderbird (with optional Simplified Chinese language pack)
+sudo apt install thunderbird thunderbird-l10n-zh-cn
+
+# Configure your email account:
+# 1. Add a mail account
+# 2. Enter your email address and password
+# 3. Allow automatic server configuration
+# 4. Complete the setup
+
+# Recommended extensions:
+# - Lightning (calendar)
+# - Enigmail (encryption)
+```
+
+### Instant Messaging
+
+```bash
+# Telegram
+sudo apt install telegram-desktop
+
+# Discord
+wget -O discord.deb "https://discordapp.com/api/download?platform=linux&format=deb"
+sudo dpkg -i discord.deb
+sudo apt install -f
+
+# Slack
+wget https://downloads.slack-edge.com/linux_releases/slack-desktop-xxx-amd64.deb
+sudo dpkg -i slack-desktop-xxx-amd64.deb
+```
+
+## 🎨 Presentation Tools
+
+### Advanced LibreOffice Impress Tips
+
+#### Slide Design
+
+```bash
+# Master slides
+# View → Master Slide
+# Design a consistent template
+
+# Animations and transitions
+# Slide Transition → choose a transition effect
+# Animation → add custom animations
+
+# Inserting multimedia
+# Insert → Audio or Video
+# Supported formats: MP3, MP4, AVI, MOV
+```
+
+#### Export Options
+
+```bash
+# Export to PDF
+# File → Export As → Export as PDF
+# Configure quality and export options
+
+# Export as images
+# File → Export
+# Choose an image format (PNG, JPG)
+
+# Create a web presentation
+# File → Export → export as HTML
+```
+
+### Online Collaboration
+
+```bash
+# OnlyOffice
+# Online: https://www.onlyoffice.com/
+# Desktop installation:
+wget https://download.onlyoffice.com/install/desktop/editors/linux/onlyoffice-desktopeditors_amd64.deb
+sudo dpkg -i onlyoffice-desktopeditors_amd64.deb
+
+# Google Docs
+# Open in your browser: https://docs.google.com/
+# Supports real-time collaborative editing
+```
+
+## 🔧 Office Software Optimization
+
+### Performance Optimization
+
+```bash
+# LibreOffice performance settings
+# Tools → Options → LibreOffice → Memory
+# Increase the graphics cache and object cache
+
+# Disable Java if not needed
+# Tools → Options → LibreOffice → Advanced
+# Uncheck "Use a Java runtime environment"
+
+# Reduce startup time
+# Tools → Options → LibreOffice → General
+# Enable "Enable systray Quickstarter"
+```
+
+### Backing Up Configurations
+
+```bash
+# Back up LibreOffice settings
+cp -r ~/.config/libreoffice ~/libreoffice-backup
+
+# Back up user templates
+cp -r ~/.config/libreoffice/4/user/template ~/template-backup
+
+# Enable automatic document backups
+# Tools → Options → Load/Save → General
+# Enable "Save AutoRecovery information"
+```
+
+## 📱 Mobile & Remote Office
+
+### Cloud Storage Sync
+
+```bash
+# Nextcloud client
+sudo apt install nextcloud-desktop
+
+# Dropbox
+wget -O dropbox.deb https://www.dropbox.com/download?dl=packages/ubuntu/dropbox_2020.03.04_amd64.deb
+sudo dpkg -i dropbox.deb
+
+# OneDrive (unofficial client)
+sudo apt install onedrive
+onedrive --synchronize
+```
+
+### Remote Access
+
+```bash
+# TeamViewer
+wget https://download.teamviewer.com/download/linux/teamviewer_amd64.deb
+sudo dpkg -i teamviewer_amd64.deb
+sudo apt install -f
+
+# AnyDesk
+wget https://download.anydesk.com/linux/anydesk_6.1.1-1_amd64.deb
+sudo dpkg -i anydesk_6.1.1-1_amd64.deb
+```
+
+## 🚀 Productivity Tools
+
+### Keyboard Shortcuts
+
+```bash
+# System shortcut settings
+# Settings → Keyboard → Shortcuts
+
+# Common shortcuts:
+Ctrl + Alt + T    # Open terminal
+Super + L         # Lock screen
+Alt + F2          # Run a command
+Super + D         # Show desktop
+```
+
+### Automation Scripts
+
+```bash
+# Create a scripts directory
+mkdir ~/scripts
+
+# Batch document conversion script
+#!/bin/bash
+# convert-docs.sh
+for file in *.docx; do
+    libreoffice --headless --convert-to pdf "$file"
+done
+
+# Document backup script
+#!/bin/bash
+# backup-documents.sh
+DATE=$(date +%Y%m%d)
+tar -czf ~/backup/documents-$DATE.tar.gz ~/Documents/
+```
+
+## 📊 Office Suite Comparison
+
+### Feature Comparison Table
+
+| Feature | LibreOffice | OnlyOffice | Microsoft Office Online |
+|------|-------------|------------|------------------------|
+| **Word processing** | ✅ Writer | ✅ Documents | ✅ Word Online |
+| **Spreadsheets** | ✅ Calc | ✅ Spreadsheets | ✅ Excel Online |
+| **Presentations** | ✅ Impress | ✅ Presentations | ✅ PowerPoint Online |
+| **Offline use** | ✅ | ✅ | ❌ |
+| **Cloud collaboration** | ⚠️ Limited | ✅ | ✅ |
+| **Format compatibility** | ⚠️ Good | ✅ Excellent | ✅ Seamless |
+| **Free to use** | ✅ | ⚠️ Partial | ⚠️ Limited |
+
+## 📋 Common Troubleshooting
+
+### Font Display Issues
+
+```bash
+# Garbled CJK characters
+sudo apt install fonts-noto-cjk
+sudo fc-cache -fv
+
+# LibreOffice font substitution
+# Tools → Options → Fonts
+# Configure font substitution rules
+```
+
+### Document Compatibility
+
+```bash
+# Set the default save format
+# Tools → Options → Load/Save → General
+# Choose Microsoft Office formats
+
+# Import a Word document
+# File → Open
+# Select the .docx file type
+```
+
+### Performance Issues
+
+```bash
+# Increase memory allocation
+# Tools → Options → LibreOffice → Memory
+# Graphics cache: 128 MB
+# Object cache: 20 MB
+
+# Disable unnecessary features
+# Tools → Options → LibreOffice → View
+# Uncheck "Use hardware acceleration"
+```
+
+## Next Steps
+
+Once your office software is set up, you can continue with:
+
+1. [Multimedia Applications](/en/applications/multimedia) - Install audio and video software
+2. [Development Environment Setup](/en/applications/development) - Configure your programming environment
+3. [Internet Applications](/en/applications/internet) - Install browsers and networking tools
+
+---
+
+**Finished installing office software?** [Continue to multimedia applications →](/en/applications/multimedia)

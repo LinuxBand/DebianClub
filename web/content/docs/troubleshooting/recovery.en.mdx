@@ -1,112 +1,504 @@
 ---
 title: "System Recovery"
-description: "Recover your Debian 13 system from boot failures and critical errors"
+description: "Debian 13 system recovery guide covering boot repair, data recovery, system resets, and emergency rescue"
 ---
 
-Learn how to recover your Debian 13 system from various failures and restore functionality.
+When a Debian system encounters serious failures, this guide walks you through recovery procedures including boot repair, data rescue, and system resets.
 
-## 🆘 Boot Recovery
+## 🚨 Emergency Boot Rescue
 
-### GRUB Recovery
+### Booting from a Live USB
+
+If the system cannot boot normally, start by booting from a Live USB:
 
 ```bash
-# Boot from GRUB rescue mode
-grub> ls
-grub> set root=(hd0,gpt2)
-grub> linux /boot/vmlinuz root=/dev/sda2
-grub> initrd /boot/initrd.img
-grub> boot
+# 1. Create a Debian Live USB
+# Download the Debian Live ISO
+# Write it to a USB drive using dd or Rufus
 
-# Reinstall GRUB
-sudo grub-install /dev/sda
+# 2. Boot from the Live USB
+# Open BIOS/UEFI settings to change the boot order
+# Select the USB device
+
+# 3. Choose Live mode
+# Select "Debian GNU/Linux Live" in the GRUB menu
+```
+
+### Single-User Mode
+
+```bash
+# At the GRUB menu:
+# 1. Highlight the Debian boot entry
+# 2. Press 'e' to edit boot parameters
+# 3. Append the following to the linux line:
+single
+
+# Alternatively, append:
+init=/bin/bash
+
+# 4. Press Ctrl+X to boot
+```
+
+### Rescue Mode
+
+```bash
+# Append the rescue parameter in GRUB:
+rescue
+
+# Or use the installer image's built-in rescue mode:
+# 1. Boot from the Debian installation ISO
+# 2. Select "Advanced options"
+# 3. Select "Rescue mode"
+```
+
+## 🔧 GRUB Bootloader Repair
+
+### Repairing a Broken GRUB
+
+```bash
+# After booting from a Live USB:
+
+# 1. Identify the root partition
+lsblk -f
+fdisk -l
+
+# 2. Mount the root partition
+sudo mkdir /mnt/debian
+sudo mount /dev/sda1 /mnt/debian  # Replace with your actual root partition
+
+# 3. Bind-mount required virtual filesystems
+sudo mount --bind /dev /mnt/debian/dev
+sudo mount --bind /proc /mnt/debian/proc
+sudo mount --bind /sys /mnt/debian/sys
+
+# 4. Mount a separate /boot partition if you have one
+sudo mount /dev/sda2 /mnt/debian/boot  # Replace with your actual boot partition
+
+# 5. Chroot into the installed system
+sudo chroot /mnt/debian
+
+# 6. Reinstall GRUB and regenerate config
+grub-install /dev/sda  # Replace with your target disk
+update-grub
+
+# 7. Exit chroot, unmount, and reboot
+exit
+sudo umount -R /mnt/debian
+sudo reboot
+```
+
+### Repairing GRUB Configuration
+
+```bash
+# Inside the rescue/chroot environment:
+
+# Regenerate grub.cfg
+update-grub
+
+# Manually add a custom boot entry
+nano /etc/grub.d/40_custom
+
+# Example entry:
+menuentry "My Custom Entry" {
+    set root='(hd0,1)'
+    linux /vmlinuz root=/dev/sda1
+    initrd /initrd.img
+}
+
+# Apply the updated configuration
+update-grub
+```
+
+### Repairing Dual-Boot GRUB Entries
+
+```bash
+# Re-detect Windows installations
+sudo apt install os-prober
+sudo os-prober
 sudo update-grub
+
+# Or add a Windows entry manually
+nano /etc/grub.d/40_custom
+
+# Example Windows boot entry:
+menuentry "Windows 10" {
+    insmod part_msdos
+    insmod ntfs
+    set root='(hd0,1)'
+    chainloader +1
+}
 ```
 
-### Single User Mode
+## 💾 Filesystem Repair
+
+### Checking and Repairing Filesystems
 
 ```bash
-# Boot to single user mode
-# At GRUB, press 'e' and add 'single' to kernel line
-# Or add 'init=/bin/bash'
-
-# Remount root as writable
-mount -o remount,rw /
-
-# Fix issues and reboot
-reboot
-```
-
-## 💾 File System Recovery
-
-### Check and Repair File Systems
-
-```bash
-# Check file system (unmount first)
+# Check a filesystem for errors (must be unmounted first)
 sudo umount /dev/sda1
 sudo fsck /dev/sda1
 
-# Force check
+# Force a full check
 sudo fsck -f /dev/sda1
 
-# Automatic repair
+# Automatically repair errors
 sudo fsck -y /dev/sda1
+
+# Scan for bad blocks
+sudo fsck -c /dev/sda1
+
+# Filesystem-specific check commands:
+sudo fsck.ext4 /dev/sda1    # ext4
+sudo fsck.xfs /dev/sda1     # XFS
+sudo fsck.btrfs /dev/sda1   # Btrfs
 ```
 
-### Recovery from Live USB
+### Recovering a Corrupted Superblock
 
 ```bash
-# Boot from Live USB
-# Mount damaged system
-sudo mount /dev/sda2 /mnt
-sudo mount /dev/sda1 /mnt/boot/efi
+# Locate backup superblocks
+sudo dumpe2fs /dev/sda1 | grep -i superblock
 
-# Chroot into system
-sudo chroot /mnt
+# Repair using a backup superblock
+sudo e2fsck -b 32768 /dev/sda1
 
-# Perform repairs
-apt update
-apt install --reinstall grub-efi
-update-grub
-
-# Exit and reboot
-exit
-sudo umount /mnt/boot/efi
-sudo umount /mnt
-reboot
+# Try another backup superblock if needed
+sudo e2fsck -b 98304 /dev/sda1
 ```
 
-## 🔧 System Repair
-
-### Package System Recovery
+### Btrfs Filesystem Repair
 
 ```bash
-# Fix broken packages
+# Run a Btrfs check
+sudo btrfs check /dev/sda1
+
+# Read-only verification
+sudo btrfs check --readonly /dev/sda1
+
+# Attempt repair (dangerous — back up data first)
+sudo btrfs check --repair /dev/sda1
+
+# Recover Btrfs superblocks/metadata
+sudo btrfs rescue super-recover /dev/sda1
+```
+
+## 🗂️ Data Recovery
+
+### Recovering Deleted Files
+
+```bash
+# Install recovery tools
+sudo apt install testdisk photorec extundelete
+
+# Recover deleted files from an ext3/ext4 partition
+sudo extundelete /dev/sda1 --restore-all
+
+# Recover a specific file path
+sudo extundelete /dev/sda1 --restore-file path/to/file
+
+# Recover files by signature with PhotoRec
+sudo photorec /dev/sda1
+```
+
+### Disk Imaging and Cloning
+
+```bash
+# Create a disk image for safe recovery work
+sudo dd if=/dev/sda of=/backup/disk_image.img bs=4M status=progress
+
+# Restore from a disk image
+sudo dd if=/backup/disk_image.img of=/dev/sda bs=4M status=progress
+
+# Use ddrescue for failing drives with bad sectors
+sudo apt install gddrescue
+sudo ddrescue /dev/sda /backup/disk_rescue.img /backup/rescue.log
+```
+
+### Partition Table Recovery
+
+```bash
+# Launch TestDisk to recover lost partitions
+sudo testdisk /dev/sda
+
+# TestDisk workflow:
+# 1. Select the target disk
+# 2. Choose the partition table type (usually Intel/PC or EFI GPT)
+# 3. Select Analyse
+# 4. Run Quick Search to find lost partitions
+# 5. Once verified, choose Write to save the partition table
+```
+
+## 🔄 System Reset and Recovery
+
+### Repairing the Package System
+
+```bash
+# Refresh package lists and fix broken dependencies
+sudo apt update
+sudo apt install -f
+
+# Finish configuring unpacked packages
+sudo dpkg --configure -a
+
+# Clean and rebuild local package cache
+sudo apt clean
+sudo apt autoclean
+sudo apt update
+
+# Audit and fix damaged packages
+sudo dpkg --audit
 sudo apt --fix-broken install
-
-# Reconfigure packages
-sudo dpkg-reconfigure -a
-
-# Reinstall critical packages
-sudo apt install --reinstall systemd
 ```
 
-### User Access Recovery
+### Resetting User Configuration
 
 ```bash
-# Reset user password from recovery mode
+# Back up existing user configs first
+cp -r ~/.config ~/.config.backup
+cp ~/.bashrc ~/.bashrc.backup
+
+# Reset desktop environment settings
+rm -rf ~/.config/dconf
+rm -rf ~/.config/gnome*
+rm -rf ~/.gconf*
+
+# Restore default shell configuration files
+cp /etc/skel/.bashrc ~/
+cp /etc/skel/.profile ~/
+```
+
+### Full System Reset
+
+```bash
+# Reinstall desktop environment while preserving user data (use with caution)
+# 1. Back up important data
+sudo rsync -av /home/ /backup/home_backup/
+
+# 2. Reinstall your desktop environment metapackage
+sudo apt update
+# On Debian 13, use your desktop metapackage (e.g., task-gnome-desktop or task-kde-desktop) instead of ubuntu-desktop
+sudo apt install --reinstall task-gnome-desktop
+
+# 3. Reset system network/printing configurations if needed
+sudo rm -rf /etc/NetworkManager/system-connections/*
+sudo rm -rf /etc/cups/*
+```
+
+## 🚑 Emergency Rescue Tools
+
+### Installing Rescue Utilities
+
+```bash
+# Install common recovery tools inside a Live USB environment
+sudo apt update
+sudo apt install \
+    testdisk \
+    photorec \
+    gddrescue \
+    extundelete \
+    gparted \
+    rsync \
+    chntpw \
+    ntfs-3g \
+    exfatprogs  # Replaces legacy exfat-utils on Debian 13
+```
+
+### SystemRescue ISO
+
+```bash
+# Download SystemRescue ISO (dedicated rescue distribution)
+wget https://osdn.net/projects/systemrescuecd/releases/
+
+# SystemRescue includes:
+# - GParted (partition editor)
+# - TestDisk (partition and data recovery)
+# - Clonezilla (disk cloning)
+# - Filesystem check and rescue utilities
+```
+
+### Network Rescue
+
+```bash
+# Access a rescue environment remotely over the network
+# 1. Bring up networking inside the Live USB
+sudo dhclient eth0  # Or use 'nmcli' / 'ip' if NetworkManager or dhcpcd is active
+
+# 2. Start SSH and set a temporary root password
+sudo systemctl start ssh
+sudo passwd root
+
+# 3. Connect from another machine
+ssh root@rescue-machine-ip
+```
+
+## 🔐 Password Reset
+
+### Resetting the Root Password
+
+```bash
+# Method 1: Single-user mode
+# Append 'single' to the kernel line in GRUB
+# Once at the root shell:
+passwd root
+
+# Method 2: From a Live USB
+# Mount the root partition and chroot
+sudo mount /dev/sda1 /mnt
+sudo chroot /mnt
+passwd root
+```
+
+### Resetting a User Password
+
+```bash
+# Inside single-user mode or chroot:
 passwd username
 
-# Fix sudo access
-usermod -aG sudo username
+# Unlock a locked account
+usermod -U username
 
-# Reset permissions
-chown -R username:username /home/username
+# Force password change on next login
+chage -d 0 username
 ```
 
-## 📚 Related Resources
+### Removing a GRUB Password
 
-- [Installation Issues](/en/troubleshooting/installation-issues) - Installation problems
-- [FAQ](/en/troubleshooting/faq) - Common questions
-- [System Configuration](/en/basics/configuration) - System setup
+```bash
+# Edit the custom GRUB script
+nano /etc/grub.d/40_custom
 
-**System recovered?** [Return to normal operation →](/en/basics/first-boot) 
+# Remove or comment out the password lines:
+# set superusers="admin"
+# password_pbkdf2 admin grub.pbkdf2.sha512...
+
+# Regenerate grub.cfg
+update-grub
+```
+
+## 📊 System Diagnostics
+
+### Hardware Diagnostics
+
+```bash
+# Memory testing
+sudo apt install memtest86+
+# Reboot and choose memtest86+ from the GRUB menu
+
+# Drive health check
+sudo apt install smartmontools
+sudo smartctl -a /dev/sda
+
+# CPU temperature monitoring
+sudo apt install lm-sensors
+sensors-detect
+sensors
+```
+
+### Log Analysis
+
+```bash
+# Inspect logs from the current boot
+journalctl -b
+
+# Review kernel messages
+dmesg | less
+
+# Filter for error-level messages
+journalctl -p err
+
+# Inspect a specific service log
+journalctl -u NetworkManager
+```
+
+### Network Diagnostics
+
+```bash
+# Check IP addresses, routes, and basic reachability
+ip addr show
+ip route show
+ping -c 4 8.8.8.8
+
+# Test DNS resolution
+nslookup google.com
+dig google.com
+
+# Reset network connection
+sudo systemctl restart NetworkManager
+sudo dhclient -r && sudo dhclient  # Or 'nmcli networking off && nmcli networking on'
+```
+
+## 🔄 Backup and Prevention
+
+### System Snapshots
+
+```bash
+# Create system snapshots with Timeshift
+sudo apt install timeshift
+sudo timeshift --create
+
+# Restore a snapshot
+sudo timeshift --restore
+
+# Configure automated snapshots
+sudo timeshift --setup
+```
+
+### Backing Up Critical Configuration
+
+```bash
+# Example configuration backup script
+#!/bin/bash
+BACKUP_DIR="/backup/system-$(date +%Y%m%d)"
+mkdir -p $BACKUP_DIR
+
+# Archive important system files and metadata
+sudo cp -r /etc $BACKUP_DIR/
+sudo cp -r /home $BACKUP_DIR/
+sudo dpkg --get-selections > $BACKUP_DIR/packages.list
+sudo cp /etc/fstab $BACKUP_DIR/
+sudo fdisk -l > $BACKUP_DIR/partitions.txt
+```
+
+### Disaster Recovery Plan
+
+```bash
+# 1. Back up important data on a regular schedule
+# 2. Keep a tested Debian Live / rescue USB ready
+# 3. Document disk layouts and key system settings
+# 4. Periodically test your restore procedures
+# 5. Keep recovery documentation up to date
+```
+
+## 📝 Recovery Checklist
+
+After completing recovery, verify each item:
+
+- [ ] **System boots cleanly**
+- [ ] **Network connectivity works**
+- [ ] **Important data is intact**
+- [ ] **User accounts can log in**
+- [ ] **Essential services are running**
+- [ ] **Hardware devices function properly**
+- [ ] **Filesystems report healthy**
+- [ ] **GRUB bootloader menu works normally**
+
+## 🆘 Getting Help
+
+If you encounter an issue you cannot resolve on your own:
+
+- **Debian User Forums**: [forums.debian.org](https://forums.debian.org)
+- **IRC Channel**: `#debian` on `irc.debian.org`
+- **Mailing List**: `debian-user@lists.debian.org`
+- **Local User Groups**: Search for a Linux User Group (LUG) in your area
+
+## Next Steps
+
+After recovering your system, consider reviewing:
+
+1. [System Security Hardening](/en/administration/security) - Prevent future incidents
+2. [Performance Optimization](/en/troubleshooting/performance) - Improve system responsiveness
+3. [Log Management](/en/administration/logs) - Monitor ongoing system health
+
+---
+
+**System recovered successfully?** [Continue to preventive security measures →](/en/administration/security)

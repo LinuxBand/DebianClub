@@ -1,0 +1,600 @@
+---
+title: "Development Environment Setup"
+description: "Guide to setting up a development environment on Debian 13, including programming languages, IDEs, version control, and development tools"
+---
+
+This tutorial explains in detail how to set up a complete development environment on Debian 13, including programming languages, IDEs, version control tools, and development frameworks.
+
+## 🐍 Python Development Environment
+
+### Basic Python Installation
+
+```bash
+# Python 3 is pre-installed on Debian 13
+python3 --version
+
+# Install the pip package manager
+sudo apt install python3-pip
+
+# Install development tools
+sudo apt install python3-dev python3-venv
+
+# Create a virtual environment
+python3 -m venv myproject
+source myproject/bin/activate
+
+# Upgrade pip
+pip install --upgrade pip
+```
+
+### Python Development Tools
+
+```bash
+# Install commonly used development packages
+pip install \
+    requests \
+    numpy \
+    pandas \
+    matplotlib \
+    jupyter \
+    black \
+    flake8 \
+    pytest
+
+# Install Django (web development)
+pip install django
+
+# Install Flask (lightweight web framework)
+pip install flask
+
+# Install FastAPI (modern API framework)
+pip install fastapi uvicorn
+```
+
+### Python Project Management
+
+```bash
+# Using pipenv
+sudo apt install pipenv
+pipenv install requests
+pipenv shell
+
+# Using poetry
+curl -sSL https://install.python-poetry.org | python3 -
+poetry new myproject
+poetry add requests
+```
+
+## ☕ Java Development Environment
+
+### Java Installation
+
+```bash
+# Install OpenJDK
+sudo apt install default-jdk
+
+# Or install a specific version
+sudo apt install openjdk-11-jdk
+sudo apt install openjdk-17-jdk
+
+# Check Java versions
+java -version
+javac -version
+
+# Manage multiple Java versions
+sudo update-alternatives --config java
+```
+
+### Maven and Gradle
+
+```bash
+# Install Maven
+sudo apt install maven
+mvn -version
+
+# Create a Maven project
+mvn archetype:generate -DgroupId=com.example -DartifactId=myapp
+
+# Install Gradle
+sudo apt install gradle
+gradle -version
+
+# Create a Gradle project
+gradle init --type java-application
+```
+
+## 🌐 Node.js Development Environment
+
+### Node.js Installation
+
+```bash
+# Install the latest LTS version using the NodeSource repository
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt install nodejs
+
+# Verify the installation
+node --version
+npm --version
+
+# Install Yarn
+npm install -g yarn
+```
+
+### Node.js Development Tools
+
+```bash
+# Global tools
+npm install -g \
+    @angular/cli \
+    @vue/cli \
+    create-react-app \
+    typescript \
+    ts-node \
+    nodemon \
+    pm2
+
+# Create projects
+npx create-react-app myapp
+npx create-vue@latest myapp
+ng new myapp
+```
+
+## 🦀 Rust Development Environment
+
+### Rust Installation
+
+```bash
+# Install Rust using rustup
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source ~/.cargo/env
+
+# Verify the installation
+rustc --version
+cargo --version
+
+# Create a new project
+cargo new hello_world
+cd hello_world
+cargo run
+```
+
+### Rust Development Tools
+
+```bash
+# Install additional components
+rustup component add clippy rustfmt
+
+# Lint code
+cargo clippy
+
+# Format code
+cargo fmt
+
+# Install cargo-edit
+cargo install cargo-edit
+
+# Add a dependency
+cargo add serde
+```
+
+## 🐹 Go Development Environment
+
+### Go Installation
+
+```bash
+# Install Go
+sudo apt install golang-go
+
+# Or download the latest version (check https://go.dev/dl/ for the current version and replace below)
+wget https://go.dev/dl/go1.24.4.linux-amd64.tar.gz
+sudo rm -rf /usr/local/go
+sudo tar -C /usr/local -xzf go1.24.4.linux-amd64.tar.gz
+
+# Set environment variables
+echo 'export PATH=$PATH:/usr/local/go/bin' >> ~/.bashrc
+source ~/.bashrc
+
+# Verify the installation
+go version
+```
+
+### Go Development Tools
+
+```bash
+# Initialize a module
+go mod init myproject
+
+# Install a dependency
+go get github.com/gin-gonic/gin
+
+# Run the project
+go run main.go
+
+# Build the project
+go build
+```
+
+## 💎 Ruby Development Environment
+
+### Ruby Installation
+
+```bash
+# Install Ruby
+sudo apt install ruby-full
+
+# Install rbenv (Ruby version manager)
+git clone https://github.com/rbenv/rbenv.git ~/.rbenv
+echo 'export PATH="$HOME/.rbenv/bin:$PATH"' >> ~/.bashrc
+echo 'eval "$(rbenv init -)"' >> ~/.bashrc
+
+# Install ruby-build
+git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+
+# Install a specific Ruby version
+rbenv install 3.2.0
+rbenv global 3.2.0
+```
+
+### Ruby Development Tools
+
+```bash
+# Install Bundler
+gem install bundler
+
+# Install Rails
+gem install rails
+
+# Create a Rails app
+rails new myapp
+cd myapp
+bundle install
+rails server
+```
+
+## 🗄️ Database Environments
+
+### PostgreSQL
+
+```bash
+# Install PostgreSQL
+sudo apt install postgresql postgresql-contrib
+
+# Start and enable the service
+sudo systemctl start postgresql
+sudo systemctl enable postgresql
+
+# Create a user and database
+sudo -u postgres createuser --interactive
+sudo -u postgres createdb mydatabase
+
+# Connect to the database
+sudo -u postgres psql
+```
+
+### MySQL/MariaDB
+
+```bash
+# Install MariaDB
+sudo apt install mariadb-server
+
+# Run the security script
+sudo mysql_secure_installation
+
+# Connect to the database
+sudo mysql -u root -p
+
+# Create a database and user
+CREATE DATABASE mydatabase;
+CREATE USER 'myuser'@'localhost' IDENTIFIED BY 'password';
+GRANT ALL PRIVILEGES ON mydatabase.* TO 'myuser'@'localhost';
+```
+
+### MongoDB
+
+```bash
+# Add the MongoDB repository (apt-key is deprecated; use keyring + signed-by instead)
+sudo mkdir -p /etc/apt/keyrings
+wget -qO - https://www.mongodb.org/static/pgp/server-7.0.asc | sudo gpg --dearmor -o /etc/apt/keyrings/mongodb-server-7.0.gpg
+# Note: MongoDB's official repository currently uses bookworm as the latest available codename and works on Debian 13
+echo "deb [ arch=amd64,arm64 signed-by=/etc/apt/keyrings/mongodb-server-7.0.gpg ] https://repo.mongodb.org/apt/debian bookworm/mongodb-org/7.0 main" | sudo tee /etc/apt/sources.list.d/mongodb-org-7.0.list
+
+# Install MongoDB
+sudo apt update
+sudo apt install mongodb-org
+
+# Start and enable the service
+sudo systemctl start mongod
+sudo systemctl enable mongod
+```
+
+### Redis
+
+```bash
+# Install Redis
+sudo apt install redis-server
+
+# Start and enable the service
+sudo systemctl start redis-server
+sudo systemctl enable redis-server
+
+# Test the connection
+redis-cli ping
+```
+
+## 🛠️ Development Tools and IDEs
+
+### Visual Studio Code
+
+```bash
+# Add the Microsoft repository
+wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
+sudo install -o root -g root -m 644 packages.microsoft.gpg /etc/apt/trusted.gpg.d/
+
+# Add the source list entry
+sudo sh -c 'echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list'
+
+# Install VS Code
+sudo apt update
+sudo apt install code
+```
+
+### IntelliJ IDEA
+
+```bash
+# Download IntelliJ IDEA (check https://www.jetbrains.com/idea/download/ for the latest version)
+wget https://download.jetbrains.com/idea/ideaIC-2025.1.tar.gz
+
+# Extract and install
+sudo tar -xzf ideaIC-2025.1.tar.gz -C /opt/
+
+# Launch (the directory name depends on the extracted version)
+/opt/idea-IC-*/bin/idea.sh
+```
+
+### Other Editors
+
+```bash
+# Vim configuration
+sudo apt install vim-gtk3
+
+# Install vim-plug
+curl -fLo ~/.vim/autoload/plug.vim --create-dirs \
+    https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+
+# Neovim
+sudo apt install neovim
+
+# Emacs
+sudo apt install emacs
+```
+
+## 📊 Version Control
+
+### Git Configuration
+
+```bash
+# Git is pre-installed; configure your user information
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
+
+# Configure the default editor
+git config --global core.editor nano
+
+# View configuration
+git config --list
+
+# Generate an SSH key
+ssh-keygen -t ed25519 -C "your.email@example.com"
+```
+
+### Git Tools
+
+```bash
+# Install Git tools
+sudo apt install git-extras gitk git-cola
+
+# Install GitKraken (GUI)
+wget https://release.gitkraken.com/linux/gitkraken-amd64.deb
+sudo dpkg -i gitkraken-amd64.deb
+```
+
+## 🐳 Containerized Development
+
+### Docker
+
+```bash
+# Install Docker
+sudo apt update
+sudo apt install apt-transport-https ca-certificates curl gnupg lsb-release
+
+# Add Docker's official GPG key
+curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+
+# Add the Docker repository
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# Install Docker
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io
+
+# Add your user to the docker group
+sudo usermod -aG docker $USER
+
+# Install Docker Compose
+sudo apt install docker-compose-plugin
+```
+
+### Podman
+
+```bash
+# Install Podman
+sudo apt install podman
+
+# Basic usage
+podman run hello-world
+podman pull nginx
+podman run -d -p 8080:80 nginx
+```
+
+## 🧪 Testing Environments
+
+### Automated Testing Tools
+
+```bash
+# Python testing
+pip install pytest pytest-cov
+
+# JavaScript testing
+npm install -g jest
+
+# Java testing (included in Maven/Gradle)
+# JUnit, TestNG
+
+# Performance testing
+sudo apt install apache2-utils  # ab command
+npm install -g artillery
+```
+
+### CI/CD Tools
+
+```bash
+# Local Jenkins installation (apt-key is deprecated; use keyring + signed-by instead)
+sudo mkdir -p /etc/apt/keyrings
+wget -q -O - https://pkg.jenkins.io/debian/jenkins.io-2023.key | sudo gpg --dearmor -o /etc/apt/keyrings/jenkins.gpg
+echo "deb [signed-by=/etc/apt/keyrings/jenkins.gpg] https://pkg.jenkins.io/debian-stable binary/" | sudo tee /etc/apt/sources.list.d/jenkins.list
+sudo apt update
+sudo apt install jenkins
+
+# GitLab Runner
+curl -L "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh" | sudo bash
+sudo apt install gitlab-runner
+```
+
+## 🔧 Development Environment Configuration
+
+### Environment Variable Management
+
+```bash
+# Create a .env file
+nano ~/.env
+
+# Source it from .bashrc
+echo 'source ~/.env' >> ~/.bashrc
+
+# Use direnv (per-project environment variables)
+sudo apt install direnv
+echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
+```
+
+### Development Server Configuration
+
+```bash
+# Install Nginx
+sudo apt install nginx
+
+# Basic configuration
+sudo nano /etc/nginx/sites-available/development
+
+# Apache alternative
+sudo apt install apache2
+sudo a2enmod rewrite
+```
+
+### SSL Certificates (Development Environment)
+
+```bash
+# Install mkcert
+wget https://github.com/FiloSottile/mkcert/releases/download/v1.4.4/mkcert-v1.4.4-linux-amd64
+chmod +x mkcert-v1.4.4-linux-amd64
+sudo mv mkcert-v1.4.4-linux-amd64 /usr/local/bin/mkcert
+
+# Create a local CA
+mkcert -install
+
+# Generate certificates
+mkcert localhost 127.0.0.1
+```
+
+## 📦 Package Managers
+
+### System-Level Package Management
+
+```bash
+# APT (system packages)
+sudo apt install build-essential
+
+# Snap (application packages)
+sudo apt install snapd
+snap install code --classic
+
+# Flatpak (application packages)
+sudo apt install flatpak
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+```
+
+### Language-Specific Package Management
+
+```bash
+# Python: pip, pipenv, poetry
+# Node.js: npm, yarn
+# Ruby: gem, bundler
+# Rust: cargo
+# Go: go get
+# Java: maven, gradle
+```
+
+## 🚀 Performance Optimization
+
+### Development Environment Optimization
+
+```bash
+# Increase file watcher limits
+echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+sudo sysctl -p
+
+# SSD optimization
+sudo nano /etc/fstab
+# Add the noatime option
+
+# Memory optimization
+sudo sysctl vm.swappiness=10
+echo 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf
+```
+
+### Development Tool Configuration
+
+```bash
+# VS Code performance optimization
+# Disable unused extensions in Settings
+# Adjust files.watcherExclude
+
+# Git performance optimization
+git config --global core.preloadindex true
+git config --global core.fscache true
+git config --global gc.auto 256
+```
+
+## 📝 Development Environment Checklist
+
+After finishing your development environment setup, verify that:
+
+- [ ] **Programming language environments are installed**
+- [ ] **IDE/editor is configured**
+- [ ] **Version control system is set up**
+- [ ] **Database environments are installed**
+- [ ] **Package managers are working properly**
+- [ ] **Development server is configured**
+- [ ] **Testing tools are installed**
+- [ ] **Containerization environment is ready**
+
+## Next Steps
+
+Once your development environment is ready, you can continue with:
+
+1. [IDE Configuration Guide](/en/applications/ide) - Deeply customize your development tools
+2. [Virtualization Environment](/en/applications/virtualization) - Set up development virtual machines
+3. [Multimedia Applications](/en/applications/multimedia) - Graphics, audio, and video development
+
+---
+
+**Is your development environment ready?** [Continue configuring your IDE →](/en/applications/ide)

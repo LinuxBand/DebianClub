@@ -1,0 +1,293 @@
+---
+title: "Virtualization Environment"
+description: "Guide to virtualization on Debian 13, including Docker, VirtualBox, QEMU/KVM, LXC, and Podman"
+---
+
+This tutorial explains how to use virtualization technologies on Debian 13, including containers and virtual machines.
+
+## 🐳 Docker Containers
+
+### Installing Docker
+
+```bash
+# Update the package index
+sudo apt update
+
+# Install required dependencies
+sudo apt install apt-transport-https ca-certificates curl gnupg lsb-release
+
+# Add Docker's official GPG key
+curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+
+# Add the Docker repository
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/debian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# Install Docker
+sudo apt update
+sudo apt install docker-ce docker-ce-cli containerd.io
+```
+
+### Configuring Docker
+
+```bash
+# Enable and start the Docker service
+sudo systemctl enable docker
+sudo systemctl start docker
+
+# Add your user to the docker group
+sudo usermod -aG docker $USER
+
+# Log out and back in, or run:
+newgrp docker
+
+# Verify the installation
+docker --version
+docker run hello-world
+```
+
+### Docker Compose
+
+```bash
+# Install Docker Compose
+sudo apt install docker-compose
+
+# Or install the latest version via pip
+sudo apt install python3-pip
+sudo pip3 install docker-compose
+
+# Verify the installation
+docker-compose --version
+```
+
+## 💻 VirtualBox Virtual Machines
+
+### Installing VirtualBox
+
+```bash
+# Add the VirtualBox repository
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian $(lsb_release -cs) contrib" | sudo tee /etc/apt/sources.list.d/virtualbox.list
+
+# Add Oracle's GPG key
+wget -O- https://www.virtualbox.org/download/oracle_vbox_2016.asc | sudo gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg
+
+# Install VirtualBox
+sudo apt update
+sudo apt install virtualbox-7.0
+
+# Install the Extension Pack
+sudo apt install virtualbox-ext-pack
+```
+
+### Configuring VirtualBox
+
+```bash
+# Add your user to the vboxusers group
+sudo usermod -aG vboxusers $USER
+
+# Load kernel modules
+sudo modprobe vboxdrv
+sudo modprobe vboxnetflt
+sudo modprobe vboxnetadp
+
+# Load modules automatically on boot
+echo 'vboxdrv' | sudo tee -a /etc/modules
+echo 'vboxnetflt' | sudo tee -a /etc/modules
+echo 'vboxnetadp' | sudo tee -a /etc/modules
+```
+
+## 🚀 QEMU/KVM Virtualization
+
+### Installing QEMU/KVM
+
+```bash
+# Check hardware virtualization support
+egrep -c '(vmx|svm)' /proc/cpuinfo
+
+# Install QEMU and related tools
+sudo apt install qemu-kvm libvirt-daemon-system libvirt-clients bridge-utils virt-manager
+
+# Enable and start the libvirt service
+sudo systemctl enable libvirtd
+sudo systemctl start libvirtd
+
+# Add your user to the relevant groups
+sudo usermod -aG libvirt $USER
+sudo usermod -aG kvm $USER
+```
+
+### virt-manager Graphical Interface
+
+```bash
+# Install graphical management tools
+sudo apt install virt-manager virt-viewer
+
+# Launch virt-manager
+virt-manager
+```
+
+## 📦 LXC Containers
+
+### Installing and Configuring LXC
+
+```bash
+# Install LXC
+sudo apt install lxc lxc-templates
+
+# Configure networking
+sudo nano /etc/lxc/default.conf
+
+# Create a container
+sudo lxc-create -n mycontainer -t debian
+
+# Start the container
+sudo lxc-start -n mycontainer
+
+# Attach to the container
+sudo lxc-attach -n mycontainer
+```
+
+## 🔧 Podman Alternative
+
+### Installing Podman
+
+```bash
+# Install Podman
+sudo apt install podman
+
+# Configure rootless mode
+echo "$USER:100000:65536" | sudo tee -a /etc/subuid
+echo "$USER:100000:65536" | sudo tee -a /etc/subgid
+
+# Verify the installation
+podman --version
+podman run hello-world
+```
+
+## 🌐 Containerized Development Environment
+
+### Web Development Stack
+
+```yaml
+# docker-compose.yml
+version: '3.8'
+services:
+  web:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./html:/usr/share/nginx/html
+  
+  php:
+    image: php:8.2-fpm
+    volumes:
+      - ./html:/var/www/html
+  
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: myapp
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
+```
+
+### Starting the Development Environment
+
+```bash
+# Start services
+docker-compose up -d
+
+# Check running status
+docker-compose ps
+
+# Stop services
+docker-compose down
+```
+
+## 🛠️ Common Commands
+
+### Docker Operations
+
+```bash
+# Image management
+docker images                    # List images
+docker pull ubuntu:latest       # Pull an image
+docker rmi image_id             # Remove an image
+
+# Container management
+docker ps                       # List running containers
+docker ps -a                    # List all containers
+docker run -it ubuntu:latest bash  # Run an interactive container
+docker stop container_id        # Stop a container
+docker rm container_id          # Remove a container
+
+# System cleanup
+docker system prune            # Remove unused resources
+docker volume prune            # Remove unused volumes
+```
+
+### VirtualBox Command Line
+
+```bash
+# Virtual machine management
+VBoxManage list vms            # List virtual machines
+VBoxManage startvm "VM name"   # Start a virtual machine
+VBoxManage controlvm "VM name" poweroff  # Power off a virtual machine
+
+# Snapshot management
+VBoxManage snapshot "VM name" take "snapshot-name"     # Take a snapshot
+VBoxManage snapshot "VM name" restore "snapshot-name"  # Restore a snapshot
+```
+
+## 📊 Performance Monitoring
+
+### Resource Monitoring
+
+```bash
+# Docker resource usage
+docker stats
+
+# Host virtualization health check
+sudo virt-host-validate
+
+# Memory and CPU usage
+htop
+free -h
+```
+
+## 🔒 Security Considerations
+
+### Docker Security
+
+```bash
+# Run containers as a non-root user
+docker run -u 1000:1000 ubuntu:latest
+
+# Limit container resources
+docker run --memory=512m --cpus=1 ubuntu:latest
+
+# Use a read-only root filesystem
+docker run --read-only ubuntu:latest
+```
+
+### Network Isolation
+
+```bash
+# Create a custom network
+docker network create mynetwork
+
+# Run a container on the specified network
+docker run --network=mynetwork ubuntu:latest
+```
+
+## 📚 Related Resources
+
+1. [Development Environment Setup](/en/applications/development) - Development toolchain
+2. [Network Configuration](/en/administration/network) - Network settings
+3. [Log Management](/en/administration/logs) - System monitoring and logs
+
+**Finished configuring your virtualization environment?** [Continue learning about development tools →](/en/applications/development)

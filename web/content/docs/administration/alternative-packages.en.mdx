@@ -1,0 +1,481 @@
+---
+title: "Snap and Flatpak"
+description: "Guide to using Snap and Flatpak package managers on Debian 13"
+---
+
+This guide explains how to use Snap and Flatpak on Debian 13—two modern package management systems that provide sandboxed application installations.
+
+## 📦 Package Management Comparison
+
+### Traditional APT vs. Modern Package Managers
+
+| Feature | APT | Snap | Flatpak |
+|---------|-----|------|---------|
+| **Package Size** | Small | Medium | Large |
+| **Startup Speed** | Fast | Medium | Slow |
+| **System Integration** | Complete | Good | Basic |
+| **Security** | System-level | Sandboxed | Sandboxed |
+| **Dependency Management** | Shared libraries | Self-contained | Runtimes |
+| **Disk Space** | Efficient | Duplicated | Moderately duplicated |
+
+## 🟢 Snap Package Management
+
+### Installing Snap
+
+```bash
+# Install snapd
+sudo apt update
+sudo apt install snapd
+
+# Enable and start the snapd service after reboot
+sudo systemctl enable snapd
+sudo systemctl start snapd
+
+# Create a symbolic link (optional)
+sudo ln -s /var/lib/snapd/snap /snap
+
+# Verify the installation
+snap version
+```
+
+### Basic Snap Usage
+
+```bash
+# Search for packages
+snap find firefox
+snap find "text editor"
+
+# View package details
+snap info firefox
+
+# Install packages
+sudo snap install firefox
+sudo snap install code --classic    # Classic confinement
+sudo snap install discord --edge    # Edge channel
+
+# List installed packages
+snap list
+
+# Show details for a specific package
+snap list firefox
+
+# Update packages
+sudo snap refresh firefox
+sudo snap refresh              # Update all packages
+
+# Remove a package
+sudo snap remove firefox
+```
+
+### Snap Channels and Versions
+
+```bash
+# List available channels
+snap info firefox
+
+# Install from a specific channel
+sudo snap install firefox --channel=beta
+sudo snap install code --channel=stable
+
+# Switch channels
+sudo snap refresh firefox --channel=beta
+
+# Roll back to the previous revision
+sudo snap revert firefox
+```
+
+### Snap Configuration Management
+
+```bash
+# View snap system configuration
+sudo snap get system
+
+# Configure HTTP/HTTPS proxies
+sudo snap set system proxy.http="http://proxy:8080"
+sudo snap set system proxy.https="https://proxy:8080"
+
+# Configure the automatic refresh schedule
+sudo snap set system refresh.timer=fri,23:00-01:00
+
+# View snap services
+snap services
+```
+
+## 🟦 Flatpak Package Management
+
+### Installing Flatpak
+
+```bash
+# Install Flatpak
+sudo apt install flatpak
+
+# Install the GNOME Software Flatpak plugin (optional)
+sudo apt install gnome-software-plugin-flatpak
+
+# Add the Flathub repository
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+# Reboot to complete setup
+sudo reboot
+```
+
+### Basic Flatpak Usage
+
+```bash
+# Search for applications
+flatpak search firefox
+flatpak search gimp
+
+# View application information
+flatpak info org.mozilla.firefox
+
+# Install applications
+flatpak install flathub org.mozilla.firefox
+flatpak install flathub org.gimp.GIMP
+
+# Run applications
+flatpak run org.mozilla.firefox
+flatpak run org.gimp.GIMP
+
+# List installed applications and runtimes
+flatpak list
+
+# List installed applications only
+flatpak list --app
+
+# Update applications
+flatpak update org.mozilla.firefox
+flatpak update                    # Update all applications
+
+# Uninstall an application
+flatpak uninstall org.mozilla.firefox
+```
+
+### Flatpak Repository Management
+
+```bash
+# List configured remotes
+flatpak remotes
+
+# Add a new remote repository
+flatpak remote-add newrepo https://example.com/repo.flatpakrepo
+
+# Remove a remote repository
+flatpak remote-delete newrepo
+
+# List applications available in a repository
+flatpak remote-ls flathub
+
+# Install from a specific repository
+flatpak install flathub org.mozilla.firefox
+```
+
+## 🔧 Advanced Configuration
+
+### Snap Permission Management
+
+```bash
+# List application permissions (connections)
+snap connections
+
+# View connections for a specific application
+snap connections firefox
+
+# Disconnect a permission interface
+sudo snap disconnect firefox:camera
+
+# Reconnect a permission interface
+sudo snap connect firefox:camera
+
+# Inspect an available interface
+snap interface camera
+```
+
+### Flatpak Permission Management
+
+```bash
+# Install Flatseal (GUI permission manager)
+flatpak install flathub com.github.tchx84.Flatseal
+
+# Or inspect permissions from the command line
+flatpak info --show-permissions org.mozilla.firefox
+
+# Override permission settings
+flatpak override org.mozilla.firefox --filesystem=home
+flatpak override org.mozilla.firefox --no-filesystem=home
+
+# Reset permission overrides
+flatpak override --reset org.mozilla.firefox
+```
+
+## 🛠️ Developer Tools
+
+### Snap Development
+
+```bash
+# Install snapcraft
+sudo snap install snapcraft --classic
+
+# Initialize a snap project
+mkdir my-snap
+cd my-snap
+snapcraft init
+
+# Edit snapcraft.yaml
+nano snapcraft.yaml
+
+# Build the snap package
+snapcraft
+
+# Install a local snap package
+sudo snap install --dangerous my-app.snap
+```
+
+### Flatpak Development
+
+```bash
+# Install Flatpak Builder
+flatpak install flathub org.flatpak.Builder
+
+# Create an application manifest
+nano com.example.MyApp.yml
+
+# Build the application
+flatpak-builder build-dir com.example.MyApp.yml
+
+# Install the local build
+flatpak-builder --install build-dir com.example.MyApp.yml
+```
+
+## 🎯 Recommended Applications
+
+### Development Tools
+
+```bash
+# Snap development tools
+sudo snap install code --classic
+sudo snap install sublime-text --classic
+sudo snap install intellij-idea-community --classic
+sudo snap install docker
+
+# Flatpak development tools
+flatpak install flathub com.visualstudio.code
+flatpak install flathub org.gnome.Builder
+flatpak install flathub com.jetbrains.IntelliJ-IDEA-Community
+```
+
+### Productivity Tools
+
+```bash
+# Snap productivity apps
+sudo snap install libreoffice
+sudo snap install thunderbird
+sudo snap install discord
+sudo snap install slack --classic
+
+# Flatpak productivity apps
+flatpak install flathub org.libreoffice.LibreOffice
+flatpak install flathub org.mozilla.Thunderbird
+flatpak install flathub com.discordapp.Discord
+flatpak install flathub com.slack.Slack
+```
+
+### Multimedia Tools
+
+```bash
+# Snap multimedia apps
+sudo snap install vlc
+sudo snap install obs-studio
+sudo snap install audacity
+
+# Flatpak multimedia apps
+flatpak install flathub org.videolan.VLC
+flatpak install flathub com.obsproject.Studio
+flatpak install flathub org.audacityteam.Audacity
+flatpak install flathub org.gimp.GIMP
+```
+
+## 🧹 System Maintenance
+
+### Cleanup and Optimization
+
+```bash
+# Snap cleanup
+# Check disk space used by Snap
+du -sh /var/lib/snapd/
+
+# Limit retained old revisions
+sudo snap set system refresh.retain=2
+
+# Manually remove disabled old revisions
+#!/bin/bash
+# Script to remove old snap revisions
+LANG=en_US.UTF-8 snap list --all | awk '/disabled/{print $1, $3}' |
+    while read snapname revision; do
+        sudo snap remove "$snapname" --revision="$revision"
+    done
+
+# Flatpak cleanup
+# Remove unused runtimes
+flatpak uninstall --unused
+
+# Clear application caches
+rm -rf ~/.var/app/*/cache/*
+
+# Check disk space used by Flatpak
+du -sh ~/.var/app/
+du -sh /var/lib/flatpak/
+```
+
+### Backup and Restore
+
+```bash
+# Snap backup
+# Export the list of installed snaps
+snap list > snap-packages.txt
+
+# Restore snap packages
+while read package; do
+    sudo snap install "$package"
+done < snap-packages.txt
+
+# Flatpak backup
+# Export the list of installed Flatpak app IDs
+flatpak list --app --columns=application > flatpak-apps.txt
+
+# Restore Flatpak applications
+while read app; do
+    flatpak install flathub "$app"
+done < flatpak-apps.txt
+```
+
+## 🔍 Troubleshooting
+
+### Common Snap Issues
+
+```bash
+# Check snapd service status
+systemctl status snapd
+
+# Restart the snapd service
+sudo systemctl restart snapd
+
+# Inspect snapd logs
+journalctl -u snapd
+
+# Refresh/repair snaps
+sudo snap refresh
+
+# Completely remove a snap without keeping snapshots
+sudo snap remove --purge package-name
+```
+
+### Common Flatpak Issues
+
+```bash
+# Grant temporary filesystem permission
+flatpak run --filesystem=home org.mozilla.firefox
+
+# Clean unused runtimes and cache
+flatpak uninstall --unused
+rm -rf ~/.cache/flatpak
+
+# Reset user Flatpak data
+rm -rf ~/.local/share/flatpak
+
+# Repair the Flatpak installation
+flatpak repair
+```
+
+### Performance Optimization
+
+```bash
+# Disable unneeded snap services
+sudo systemctl disable snap.service
+
+# Optimize Flatpak startup
+# Preload a frequently used runtime (adjust version to match installed runtime)
+flatpak run --command=true org.freedesktop.Platform//22.08
+
+# Restrict installed locales to save space (if supported)
+flatpak config --set languages "en;zh"
+```
+
+## 📊 Monitoring and Management
+
+### Graphical Management
+
+```bash
+# Install GNOME Software (supports Snap and Flatpak with plugins)
+sudo apt install gnome-software
+
+# Install KDE Discover (for KDE users)
+sudo apt install plasma-discover
+
+# Install Flatseal (Flatpak permission manager)
+flatpak install flathub com.github.tchx84.Flatseal
+```
+
+### Command-Line Monitoring
+
+```bash
+# Monitor Snap packages and recent changes
+watch 'snap list; echo ""; snap changes'
+
+# Monitor Flatpak applications
+watch 'flatpak list --app'
+
+# Inspect application runtime environments
+snap run --shell firefox
+flatpak run --command=htop org.freedesktop.Platform
+```
+
+## 📋 Best Practices
+
+### Choosing the Right Format
+
+1. **Prefer APT**: For system-level tools, CLI utilities, and shared libraries
+2. **Consider Snap**: For developer tools and cross-platform applications
+3. **Consider Flatpak**: For desktop applications and graphical software
+
+### Security Recommendations
+
+```bash
+# Keep packages updated regularly
+sudo snap refresh
+flatpak update
+
+# Audit application permissions
+snap connections
+flatpak info --show-permissions app-id
+
+# Use official repositories
+# Snap: Canonical Store
+# Flatpak: Flathub
+```
+
+### Performance Recommendations
+
+```bash
+# Limit retained snap revisions
+sudo snap set system refresh.retain=2
+
+# Clean up regularly
+flatpak uninstall --unused
+
+# Monitor disk usage
+du -sh /var/lib/snapd/
+du -sh ~/.var/app/
+```
+
+## Next Steps
+
+Now that you understand modern package management, continue with:
+
+1. [User Management](/en/administration/users) - System users and permissions
+2. [System Services](/en/administration/services) - Managing systemd services
+3. [Applications](/en/applications/office) - Installing common desktop software
+
+---
+
+**Done configuring package management?** [Continue to User Management →](/en/administration/users)

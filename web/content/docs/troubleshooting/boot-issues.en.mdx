@@ -1,0 +1,516 @@
+---
+title: "Boot Issues"
+description: "Diagnose and resolve boot problems on Debian 13"
+---
+
+This guide helps you diagnose and fix common boot problems on Debian 13 systems.
+
+## 🔍 Common Boot Problems
+
+### System Fails to Boot
+
+**Symptom**: No display output after powering on, or the system freezes at an early boot stage.
+
+```bash
+# Checklist:
+1. Confirm the power indicator LED is on
+2. Check monitor power and display cable connections
+3. Try entering BIOS/UEFI setup
+4. Verify storage drive connections
+```
+
+### GRUB Bootloader Issues
+
+**Symptom**: A GRUB error message appears, or the bootloader cannot locate the operating system.
+
+```bash
+# Recovering from the GRUB Rescue prompt
+# 1. At the GRUB Rescue shell:
+ls  # List all detected partitions
+ls (hd0,gpt1)/  # Inspect partition contents
+
+# 2. Locate the correct root partition
+set root=(hd0,gpt2)  # Replace with your actual root partition
+set prefix=(hd0,gpt2)/boot/grub
+insmod normal
+normal
+
+# 3. Repair GRUB after booting into Debian
+sudo update-grub
+sudo grub-install /dev/sda
+```
+
+### Kernel Panic
+
+**Symptom**: Boot halts with kernel error messages and a stack trace.
+
+```bash
+# Diagnostic steps:
+# 1. Select an older kernel version from the GRUB menu
+# 2. After booting, inspect recent errors
+journalctl --since="30 minutes ago" | grep -i error
+
+# 3. Check the running kernel version
+uname -a
+
+# 4. Remove the problematic kernel package
+sudo apt remove linux-image-6.x.x-x-amd64
+sudo update-grub
+```
+
+## 🛠️ GRUB Repair
+
+### Repairing GRUB from a Live USB
+
+```bash
+# 1. Boot from a Debian Live USB
+# 2. Open a terminal and mount your system partitions
+sudo fdisk -l  # Identify your partitions
+sudo mount /dev/sda2 /mnt  # Mount the root partition
+sudo mount /dev/sda1 /mnt/boot/efi  # Mount the EFI partition (UEFI systems)
+
+# 3. Bind-mount required virtual filesystems
+sudo mount --bind /dev /mnt/dev
+sudo mount --bind /proc /mnt/proc
+sudo mount --bind /sys /mnt/sys
+
+# 4. Chroot into the installed system
+sudo chroot /mnt
+
+# 5. Reinstall GRUB
+# BIOS systems:
+grub-install /dev/sda
+update-grub
+
+# UEFI systems:
+grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=debian
+update-grub
+
+# 6. Exit chroot, unmount, and reboot
+exit
+sudo umount -R /mnt
+sudo reboot
+```
+
+### Repairing GRUB Configuration
+
+```bash
+# Edit the GRUB defaults file
+sudo nano /etc/default/grub
+
+# Common configuration options:
+GRUB_DEFAULT=0
+GRUB_TIMEOUT=5
+GRUB_DISTRIBUTOR=`lsb_release -i -s 2> /dev/null || echo Debian`
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_CMDLINE_LINUX=""
+
+# Regenerate grub.cfg
+sudo update-grub
+```
+
+### Fixing Dual-Boot Entries
+
+```bash
+# Probe for other operating systems
+sudo os-prober
+
+# If Windows is not detected:
+sudo apt install os-prober
+echo 'GRUB_DISABLE_OS_PROBER=false' | sudo tee -a /etc/default/grub
+sudo update-grub
+
+# Manually add a Windows menu entry
+sudo nano /etc/grub.d/40_custom
+
+# Add the following (adjust disk/partition IDs to match your system):
+menuentry "Windows 10" {
+    insmod part_gpt
+    insmod fat
+    set root='hd0,gpt1'
+    chainloader /EFI/Microsoft/Boot/bootmgfw.efi
+}
+
+sudo update-grub
+```
+
+## 🖥️ Display Issues
+
+### Black Screen or No Display
+
+```bash
+# 1. Test alternate kernel boot parameters
+# In the GRUB menu, press 'e' to edit the selected entry
+# Append one of the following to the linux line:
+nomodeset
+acpi=off
+noapic
+pci=noacpi
+
+# 2. Blacklist a conflicting GPU driver temporarily
+# Append to the linux line:
+modprobe.blacklist=nouveau  # NVIDIA open-source driver
+modprobe.blacklist=radeon   # Legacy AMD GPUs
+modprobe.blacklist=amdgpu   # Modern AMD GPUs
+```
+
+### Resolution or Graphics Glitches
+
+```bash
+# Inspect graphics hardware
+lspci | grep VGA
+lshw -c display
+
+# Install appropriate drivers
+# NVIDIA:
+sudo apt install nvidia-driver
+
+# AMD:
+sudo apt install mesa-va-drivers
+
+# Intel:
+sudo apt install intel-media-va-driver
+
+# Reconfigure X11 (if using Xorg)
+sudo dpkg-reconfigure xserver-xorg
+```
+
+### Multi-Monitor Issues
+
+```bash
+# List connected monitors (X11)
+xrandr --listmonitors
+
+# Arrange monitors manually
+xrandr --output HDMI-1 --mode 1920x1080 --right-of eDP-1
+
+# Persist the layout in ~/.xprofile
+cat > ~/.xprofile << 'EOF'
+xrandr --output HDMI-1 --mode 1920x1080 --right-of eDP-1
+EOF
+```
+
+## 💾 Filesystem Issues
+
+### Corrupted Filesystem
+
+```bash
+# Check the filesystem from a Live USB
+sudo fsck /dev/sda2
+
+# Force a check (only when the partition is unmounted)
+sudo fsck -f /dev/sda2
+
+# Automatically repair detected errors
+sudo fsck -y /dev/sda2
+
+# Scan for bad blocks
+sudo badblocks -v /dev/sda2
+```
+
+### `/etc/fstab` Errors
+
+```bash
+# Edit fstab from a Live USB
+sudo mount /dev/sda2 /mnt
+sudo nano /mnt/etc/fstab
+
+# Verify partition UUIDs
+sudo blkid  # List current UUIDs
+
+# Standard fstab examples:
+# UUID=xxx-xxx / ext4 defaults 0 1
+# UUID=xxx-xxx /boot/efi vfat defaults 0 2
+# UUID=xxx-xxx none swap sw 0 0
+```
+
+### Full Disk Space
+
+```bash
+# Free up space from emergency or recovery mode
+
+# Vacuum systemd journal logs
+sudo journalctl --vacuum-size=100M
+
+# Clean APT package cache
+sudo apt clean
+
+# Clear temporary files
+sudo rm -rf /tmp/*
+sudo rm -rf /var/tmp/*
+
+# Locate large files (>100 MB)
+sudo find / -size +100M -type f 2>/dev/null
+```
+
+## 🔑 Password and User Account Issues
+
+### Forgotten Root Password
+
+```bash
+# Method 1: Reset via GRUB boot parameter
+# 1. Press 'e' on the Debian entry in GRUB
+# 2. Append the following to the linux line:
+init=/bin/bash
+
+# 3. Press Ctrl+X to boot
+# 4. Remount the root filesystem read-write
+mount -o remount,rw /
+
+# 5. Reset the root password
+passwd root
+
+# 6. Continue normal boot
+exec /sbin/init
+```
+
+### User Unable to Log In
+
+```bash
+# Check account lock and password status
+sudo passwd -S username
+
+# Unlock a locked account
+sudo passwd -u username
+
+# Reset the user's password
+sudo passwd username
+
+# Inspect group memberships
+groups username
+```
+
+### Permission Issues
+
+```bash
+# Repair home directory ownership and permissions
+sudo chown -R username:username /home/username
+sudo chmod 755 /home/username
+
+# Repair critical system file permissions
+sudo chmod 755 /etc
+sudo chmod 644 /etc/passwd
+sudo chmod 600 /etc/shadow
+```
+
+## 🌐 Network Startup Issues
+
+### Network Service Fails to Start
+
+```bash
+# Check network service status
+systemctl status networking
+systemctl status NetworkManager
+
+# Restart networking services
+sudo systemctl restart networking
+sudo systemctl restart NetworkManager
+
+# Inspect addresses and routing table
+ip addr show
+ip route show
+```
+
+### Network Configuration Errors
+
+```bash
+# Edit traditional network interface configuration
+sudo nano /etc/network/interfaces
+
+# DHCP example:
+auto lo
+iface lo inet loopback
+
+auto eth0
+iface eth0 inet dhcp
+
+# Static IP example:
+auto eth0
+iface eth0 inet static
+    address 192.168.1.100
+    netmask 255.255.255.0
+    gateway 192.168.1.1
+    dns-nameservers 8.8.8.8 8.8.4.4
+```
+
+## 📱 Hardware Detection Issues
+
+### USB Device Issues
+
+```bash
+# List USB devices
+lsusb
+
+# Check kernel messages for USB errors
+dmesg | grep -i usb
+
+# Reload the USB storage kernel module
+sudo modprobe -r usb_storage
+sudo modprobe usb_storage
+```
+
+### Audio Device Issues
+
+```bash
+# List audio devices and sinks
+aplay -l
+pactl list sinks
+
+# Restart the user audio service
+systemctl --user restart pulseaudio
+# On Debian 13 default PipeWire setups, use:
+# systemctl --user restart pipewire pipewire-pulse
+
+# Install audio utilities
+sudo apt install alsa-utils pulseaudio
+```
+
+### Wi-Fi Not Working
+
+```bash
+# Check wireless hardware and rfkill state
+lspci | grep -i wireless
+rfkill list
+
+# Unblock soft-blocked Wi-Fi
+sudo rfkill unblock wifi
+
+# Install common wireless firmware packages
+sudo apt install firmware-iwlwifi firmware-realtek
+```
+
+## 🚨 Emergency Rescue Mode
+
+### Entering Rescue Mode
+
+```bash
+# Method 1: From the GRUB menu
+# Choose "Advanced options for Debian GNU/Linux"
+# Select the "(recovery mode)" entry
+
+# Method 2: Kernel boot parameter
+# Append in GRUB edit mode:
+systemd.unit=rescue.target
+
+# Method 3: Single-user mode
+# Append in GRUB edit mode:
+single
+```
+
+### System Recovery Checklist
+
+```bash
+# 1. Check the filesystem
+sudo fsck -f /
+
+# 2. Check available disk space
+df -h
+
+# 3. Check memory usage
+free -h
+
+# 4. Inspect error logs
+journalctl -p err
+
+# 5. Check failed services
+systemctl --failed
+
+# 6. Test network connectivity
+ping 8.8.8.8
+
+# 7. Update packages
+sudo apt update && sudo apt upgrade
+```
+
+## 🔧 Advanced Troubleshooting
+
+### Boot Hangs During Startup
+
+```bash
+# Enable verbose systemd boot logging
+# Remove "quiet splash" from the GRUB linux line and append:
+systemd.log_level=debug systemd.log_target=console
+
+# Review boot logs and timings
+journalctl -b
+systemd-analyze blame
+systemd-analyze critical-chain
+```
+
+### Memory Testing
+
+```bash
+# Install memtest86+
+sudo apt install memtest86+
+
+# Reboot and choose memtest86+ from the GRUB menu
+# Or run userspace memory tests:
+sudo apt install memtester
+sudo memtester 1G 1  # Test 1 GB of RAM for 1 pass
+```
+
+### Disk Health Check
+
+```bash
+# Install smartmontools
+sudo apt install smartmontools
+
+# Inspect SMART health and run self-tests
+sudo smartctl -a /dev/sda
+sudo smartctl -t short /dev/sda  # Short self-test
+sudo smartctl -t long /dev/sda   # Extended self-test
+```
+
+## 📝 Preventive Measures
+
+### Regular Backups
+
+```bash
+# Create system snapshots with Timeshift
+sudo apt install timeshift
+sudo timeshift --create --comments "Manual backup"
+
+# Archive important configuration files
+sudo tar -czf config-backup-$(date +%Y%m%d).tar.gz \
+    /etc /home/username/.config /boot/grub
+```
+
+### System Health Monitoring
+
+```bash
+# Create a quick health check script
+cat > ~/bin/system-health.sh << 'EOF'
+#!/bin/bash
+echo "=== System Health Check ==="
+echo "Disk usage: $(df -h / | awk 'NR==2 {print $5}')"
+echo "Memory usage: $(free -h | awk 'NR==2{printf "%.1f%%", $3*100/$2}')"
+echo "Load average: $(uptime | awk -F'load average:' '{print $2}')"
+echo "Temperature: $(sensors | grep 'Core 0' | awk '{print $3}')"
+journalctl -p err --since today --no-pager | wc -l | awk '{print "Errors today: " $1}'
+EOF
+
+chmod +x ~/bin/system-health.sh
+```
+
+### Recovery-Friendly Configuration
+
+```bash
+# Ensure the GRUB menu stays visible for 5 seconds
+sudo sed -i 's/GRUB_TIMEOUT=0/GRUB_TIMEOUT=5/' /etc/default/grub
+sudo update-grub
+
+# Keep older kernel packages from being auto-removed
+echo 'APT::NeverAutoRemove "linux-image.*";' | sudo tee /etc/apt/apt.conf.d/01autoremove-kernels
+```
+
+## Next Steps
+
+Once your boot issues are resolved, continue with:
+
+1. [System Recovery](/en/troubleshooting/recovery) - Complete system recovery guide
+2. [Performance Optimization](/en/troubleshooting/performance) - Optimize system performance
+3. [Driver Issues](/en/troubleshooting/drivers) - Troubleshoot hardware drivers
+
+---
+
+**Boot issues resolved?** [Continue to Driver Issues →](/en/troubleshooting/drivers)

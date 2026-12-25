@@ -1,0 +1,514 @@
+---
+title: "Scheduled Tasks"
+description: "Guide to configuring scheduled tasks on Debian 13 using cron and systemd timers"
+---
+
+This guide explains how to set up and manage scheduled tasks on Debian 13, covering both traditional `cron` and modern `systemd` timers.
+
+## ⏰ Cron Scheduled Tasks
+
+### Core Concepts
+
+Cron is the classic time-based job scheduler on Unix/Linux systems for running recurring tasks.
+
+```bash
+# Cron schedule format
+# minute(0-59) hour(0-23) day(1-31) month(1-12) weekday(0-7) command
+#      *          *         *         *           *          command
+
+# Examples:
+# Run backup every day at 2:00 AM
+0 2 * * * /usr/local/bin/backup.sh
+
+# Run every hour
+0 * * * * /usr/local/bin/hourly-task.sh
+
+# Run every Sunday at 3:00 AM
+0 3 * * 0 /usr/local/bin/weekly-cleanup.sh
+```
+
+### Managing Crontabs
+
+```bash
+# Edit the current user's crontab
+crontab -e
+
+# List the current user's crontab
+crontab -l
+
+# Remove the current user's crontab
+crontab -r
+
+# Edit another user's crontab (requires root privileges)
+sudo crontab -u username -e
+sudo crontab -u www-data -e
+
+# List another user's crontab
+sudo crontab -u username -l
+```
+
+### System-Wide Crontab
+
+```bash
+# Edit the system-wide crontab
+sudo nano /etc/crontab
+
+# System crontab format (includes a user field)
+# minute hour day month weekday user command
+0 2 * * * root /usr/local/bin/system-backup.sh
+
+# View the system crontab
+cat /etc/crontab
+```
+
+### Directory-Based Cron Configuration
+
+```bash
+# Inspect predefined cron directories
+ls -la /etc/cron.*
+
+# Hourly scripts
+/etc/cron.hourly/
+
+# Daily scripts
+/etc/cron.daily/
+
+# Weekly scripts
+/etc/cron.weekly/
+
+# Monthly scripts
+/etc/cron.monthly/
+
+# Add a script to a cron directory
+sudo cp my-script.sh /etc/cron.daily/
+sudo chmod +x /etc/cron.daily/my-script.sh
+```
+
+### Common Time Expressions
+
+```bash
+# Basic schedule patterns
+* * * * *    # Every minute
+0 * * * *    # Every hour (on the hour)
+0 0 * * *    # Every day at midnight
+0 0 * * 0    # Every Sunday at midnight
+0 0 1 * *    # First day of every month at midnight
+0 0 1 1 *    # Every January 1st at midnight
+
+# Special keywords
+@reboot      # Run once at system startup
+@yearly      # Once a year (same as 0 0 1 1 *)
+@annually    # Once a year (same as @yearly)
+@monthly     # Once a month (same as 0 0 1 * *)
+@weekly      # Once a week (same as 0 0 * * 0)
+@daily       # Once a day (same as 0 0 * * *)
+@hourly      # Once an hour (same as 0 * * * *)
+
+# Ranges and step values
+*/5 * * * *    # Every 5 minutes
+0 */2 * * *    # Every 2 hours
+0 9-17 * * *   # Every hour from 9:00 AM to 5:00 PM
+0 9 * * 1-5    # Weekdays (Monday to Friday) at 9:00 AM
+```
+
+### Practical Examples
+
+```bash
+# Add these entries via crontab -e
+
+# Back up the database daily at 2:00 AM
+0 2 * * * /usr/local/bin/mysql-backup.sh
+
+# Check service status every 5 minutes
+*/5 * * * * /usr/local/bin/check-services.sh
+
+# Clean temporary files every Monday
+0 3 * * 1 find /tmp -type f -mtime +7 -delete
+
+# Generate a report on the 1st of each month
+0 8 1 * * /usr/local/bin/monthly-report.sh
+
+# Sync data every hour on weekdays
+0 * * * 1-5 rsync -av /source/ /destination/
+
+# Run a startup script at boot
+@reboot /usr/local/bin/startup-script.sh
+```
+
+## 🕐 systemd Timers
+
+### Advantages of systemd Timers
+
+- Integrated logging via `journald`
+- Dependency management
+- Resource limits and control
+- More flexible scheduling expressions
+
+### Creating a systemd Timer
+
+#### Step 1: Create the Service Unit
+
+```bash
+# Create the service unit file
+sudo nano /etc/systemd/system/backup.service
+```
+
+```ini
+[Unit]
+Description=Daily Backup Service
+Wants=backup.timer
+
+[Service]
+Type=oneshot
+User=backup
+ExecStart=/usr/local/bin/backup.sh
+```
+
+#### Step 2: Create the Timer Unit
+
+```bash
+# Create the timer unit file
+sudo nano /etc/systemd/system/backup.timer
+```
+
+```ini
+[Unit]
+Description=Daily Backup Timer
+Requires=backup.service
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+#### Step 3: Enable and Start the Timer
+
+```bash
+# Reload systemd configuration
+sudo systemctl daemon-reload
+
+# Enable the timer at boot
+sudo systemctl enable backup.timer
+
+# Start the timer immediately
+sudo systemctl start backup.timer
+
+# Check timer status
+systemctl status backup.timer
+```
+
+### Timer Schedule Configuration
+
+```bash
+# OnCalendar examples
+OnCalendar=daily                # Every day at midnight
+OnCalendar=weekly               # Every week
+OnCalendar=monthly              # Every month
+OnCalendar=*-*-01 03:00:00     # 1st of every month at 3:00 AM
+OnCalendar=Mon *-*-* 09:00:00  # Every Monday at 9:00 AM
+OnCalendar=*:0/15               # Every 15 minutes
+
+# Monotonic (relative) timers
+OnBootSec=15min                 # 15 minutes after boot
+OnStartupSec=1h                 # 1 hour after systemd starts
+OnActiveSec=30min               # 30 minutes after the timer activates
+OnUnitActiveSec=1h              # 1 hour after the service unit last activated
+```
+
+### Managing systemd Timers
+
+```bash
+# List all active timers
+systemctl list-timers
+
+# Check a specific timer status
+systemctl status backup.timer
+
+# View timer and service logs
+journalctl -u backup.timer
+journalctl -u backup.service
+
+# Trigger the service manually
+sudo systemctl start backup.service
+
+# Stop the timer
+sudo systemctl stop backup.timer
+
+# Disable the timer
+sudo systemctl disable backup.timer
+
+# Reload unit configuration
+sudo systemctl daemon-reload
+```
+
+## 🔧 Advanced Configuration
+
+### Environment Variables
+
+```bash
+# Set environment variables in crontab
+crontab -e
+
+# Add environment variable definitions
+PATH=/usr/local/bin:/usr/bin:/bin
+MAILTO=admin@example.com
+HOME=/home/username
+
+# Job referencing environment variables
+0 2 * * * $HOME/scripts/backup.sh
+```
+
+### Email Notifications
+
+```bash
+# Install mail utilities
+sudo apt install postfix mailutils
+
+# Configure MAILTO in crontab
+MAILTO=admin@example.com
+
+# Send email only when the command produces output
+0 2 * * * /usr/local/bin/backup.sh
+
+# Always send email with output
+0 2 * * * /usr/local/bin/backup.sh | mail -s "Backup Result" admin@example.com
+```
+
+### Logging
+
+```bash
+# Log cron job stdout and stderr
+0 2 * * * /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1
+
+# Log with timestamps
+0 2 * * * echo "$(date): Starting backup" >> /var/log/backup.log; /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1
+
+# systemd timers log automatically to journald
+journalctl -u backup.service -f
+```
+
+### Error Handling
+
+```bash
+# Example script with error handling
+#!/bin/bash
+# backup-with-error-handling.sh
+
+LOG_FILE="/var/log/backup.log"
+ERROR_LOG="/var/log/backup-error.log"
+
+{
+    echo "$(date): Starting backup"
+
+    if /usr/local/bin/backup.sh; then
+        echo "$(date): Backup completed successfully"
+    else
+        echo "$(date): Backup failed" | tee -a "$ERROR_LOG"
+        # Send error notification
+        echo "Backup failed at $(date)" | mail -s "BACKUP FAILURE" admin@example.com
+        exit 1
+    fi
+} >> "$LOG_FILE" 2>&1
+```
+
+## 📊 Monitoring and Management
+
+### Managing the Cron Service
+
+```bash
+# Check cron service status
+systemctl status cron
+
+# Start, stop, or restart cron
+sudo systemctl start cron
+sudo systemctl stop cron
+sudo systemctl restart cron
+
+# Inspect cron logs
+journalctl -u cron
+tail -f /var/log/cron.log  # Available when rsyslog logs cron to a file
+```
+
+### Monitoring Scheduled Tasks
+
+```bash
+# Check running cron processes
+ps aux | grep cron
+
+# Watch timer execution schedule
+watch systemctl list-timers
+
+# View recent cron runs
+journalctl --since "1 hour ago" -u cron
+```
+
+### Debugging Scheduled Tasks
+
+```bash
+# Test cron expressions
+# Use an online validator or install a local cron validator
+
+# Run the job manually
+/usr/local/bin/backup.sh
+
+# Test with the target user's permissions
+sudo -u username /usr/local/bin/backup.sh
+
+# Check PATH and environment
+env | grep PATH
+```
+
+## 🛠️ Practical Scripts
+
+### Backup Script Example
+
+```bash
+#!/bin/bash
+# /usr/local/bin/mysql-backup.sh
+
+# Configuration
+DB_USER="backup_user"
+DB_PASS="backup_password"
+BACKUP_DIR="/backups/mysql"
+DATE=$(date +%Y%m%d_%H%M%S)
+
+# Create backup directory
+mkdir -p "$BACKUP_DIR"
+
+# Back up all databases (use mariadb-dump on MariaDB in Debian 13)
+mysqldump --user="$DB_USER" --password="$DB_PASS" --all-databases | gzip > "$BACKUP_DIR/all_databases_$DATE.sql.gz"
+
+# Delete backups older than 7 days
+find "$BACKUP_DIR" -name "*.sql.gz" -mtime +7 -delete
+
+echo "Backup completed: $BACKUP_DIR/all_databases_$DATE.sql.gz"
+```
+
+### System Monitoring Script
+
+```bash
+#!/bin/bash
+# /usr/local/bin/system-monitor.sh
+
+# Check disk usage
+DISK_USAGE=$(df / | awk 'NR==2 {print $5}' | sed 's/%//')
+if [ "$DISK_USAGE" -gt 80 ]; then
+    echo "WARNING: Disk usage is $DISK_USAGE%" | mail -s "Disk Space Alert" admin@example.com
+fi
+
+# Check memory usage
+MEM_USAGE=$(free | awk 'NR==2{printf "%.2f", $3*100/$2}')
+if (( $(echo "$MEM_USAGE > 90" | bc -l) )); then
+    echo "WARNING: Memory usage is $MEM_USAGE%" | mail -s "Memory Usage Alert" admin@example.com
+fi
+
+# Check service status
+SERVICES=("nginx" "mysql" "ssh")
+for service in "${SERVICES[@]}"; do
+    if ! systemctl is-active --quiet "$service"; then
+        echo "WARNING: $service is not running" | mail -s "Service Alert" admin@example.com
+    fi
+done
+```
+
+### Log Rotation Script
+
+```bash
+#!/bin/bash
+# /usr/local/bin/log-rotation.sh
+
+LOG_DIR="/var/log/myapp"
+MAX_SIZE="100M"
+KEEP_DAYS=30
+
+# Compress large log files
+find "$LOG_DIR" -name "*.log" -size +"$MAX_SIZE" -exec gzip {} \;
+
+# Delete old compressed logs
+find "$LOG_DIR" -name "*.log.gz" -mtime +$KEEP_DAYS -delete
+
+echo "Log rotation completed for $LOG_DIR"
+```
+
+## 🔒 Security Considerations
+
+### Permission Management
+
+```bash
+# Secure crontab file permissions
+sudo chmod 600 /var/spool/cron/crontabs/*
+
+# Restrict cron access
+echo "username" | sudo tee -a /etc/cron.allow
+echo "baduser" | sudo tee -a /etc/cron.deny
+
+# Verify permissions on cron files and directories
+ls -la /etc/cron*
+ls -la /var/spool/cron/
+```
+
+### Script Security
+
+```bash
+# Use absolute paths
+/usr/bin/mysqldump instead of mysqldump
+
+# Set a safe PATH
+export PATH=/usr/local/bin:/usr/bin:/bin
+
+# Validate input arguments
+if [ -z "$1" ]; then
+    echo "Error: No argument provided"
+    exit 1
+fi
+
+# Apply restrictive permissions
+chmod 700 /usr/local/bin/sensitive-script.sh
+```
+
+## 📝 Best Practices
+
+### Design Principles
+
+1. **Idempotency**: Scripts should be safe to run multiple times
+2. **Error Handling**: Catch and report failures gracefully
+3. **Logging**: Record execution results and error details
+4. **Cleanup**: Remove temporary files and stale artifacts
+5. **Notifications**: Alert administrators on critical events
+
+### Performance Optimization
+
+```bash
+# Avoid running intensive jobs during peak hours
+0 2 * * * /usr/local/bin/heavy-task.sh  # Run overnight
+
+# Stagger multiple scheduled jobs
+0 2 * * * /usr/local/bin/backup.sh
+15 2 * * * /usr/local/bin/cleanup.sh
+30 2 * * * /usr/local/bin/report.sh
+
+# Use a lock file to prevent overlapping runs
+#!/bin/bash
+LOCK_FILE="/var/lock/backup.lock"
+exec 200>"$LOCK_FILE"
+if ! flock -n 200; then
+    echo "Another instance is running"
+    exit 1
+fi
+# Script body...
+```
+
+## Next Steps
+
+Now that you can configure scheduled tasks, continue with:
+
+1. [Log Management](/en/administration/logs) - Review task execution logs
+2. [System Services](/en/administration/services) - Manage related system services
+3. [Performance Optimization](/en/troubleshooting/performance) - Optimize scheduled job performance
+
+---
+
+**Done configuring scheduled tasks?** [Continue to Log Management →](/en/administration/logs)

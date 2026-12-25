@@ -1,0 +1,576 @@
+---
+title: "Log Management"
+description: "Guide to managing system logs on Debian 13 using journalctl and traditional log files"
+---
+
+This guide explains how to view, manage, and analyze system logs on Debian 13, covering both systemd journals and traditional log files.
+
+## 📜 systemd Journal (`journalctl`)
+
+### Basic Viewing Commands
+
+```bash
+# View all logs
+journalctl
+
+# Follow new log entries in real time
+journalctl -f
+
+# View logs from the current boot
+journalctl -b
+
+# View logs from the previous boot
+journalctl -b -1
+
+# View logs from a specific boot
+journalctl -b 0     # Current boot
+journalctl -b -2    # Two boots ago
+
+# Display the last N lines
+journalctl -n 50        # Last 50 lines
+journalctl --lines=100  # Last 100 lines
+```
+
+### Filtering by Time
+
+```bash
+# View today's logs
+journalctl --since today
+journalctl --since "2026-01-01"
+
+# View logs since yesterday
+journalctl --since yesterday
+
+# View logs from the past hour
+journalctl --since "1 hour ago"
+
+# View logs within a specific time range
+journalctl --since "2026-01-01 10:00:00" --until "2026-01-01 11:00:00"
+
+# View logs from the last N minutes
+journalctl --since "30 minutes ago"
+```
+
+### Filtering by Service
+
+```bash
+# View logs for a specific service
+journalctl -u ssh
+journalctl -u NetworkManager
+journalctl -u nginx
+
+# View logs for multiple services
+journalctl -u ssh -u NetworkManager
+
+# Follow logs for a specific service in real time
+journalctl -u nginx -f
+
+# View the most recent entries for a service
+journalctl -u ssh -n 20
+```
+
+### Filtering by Priority
+
+```bash
+# View error-level logs and higher
+journalctl -p err
+
+# View warning-level logs and higher
+journalctl -p warning
+
+# Priority levels:
+# 0: emerg   (Emergency)
+# 1: alert   (Alert)
+# 2: crit    (Critical)
+# 3: err     (Error)
+# 4: warning (Warning)
+# 5: notice  (Notice)
+# 6: info    (Informational)
+# 7: debug   (Debug)
+
+# View a range of priority levels
+journalctl -p 3..5  # From error to notice
+```
+
+### Filtering by Process and User
+
+```bash
+# Filter by process ID
+journalctl _PID=1234
+
+# Filter by user ID
+journalctl _UID=1000
+
+# Filter by group ID
+journalctl _GID=100
+
+# View kernel messages
+journalctl -k
+journalctl --dmesg
+```
+
+## 📋 Traditional Log Files
+
+### Important Log File Locations
+
+```bash
+# System message logs
+/var/log/syslog      # Main system log (when rsyslog is installed)
+/var/log/messages    # System messages (some distributions)
+
+# Authentication and authorization logs
+/var/log/auth.log    # Authentication attempts
+/var/log/secure      # Security events (some distributions)
+
+# Kernel log
+/var/log/kern.log    # Kernel messages
+
+# Boot log
+/var/log/boot.log    # Boot process log
+
+# Mail log
+/var/log/mail.log    # Mail system log
+
+# Web server logs
+/var/log/apache2/    # Apache log directory
+/var/log/nginx/      # Nginx log directory
+
+# Database logs
+/var/log/mysql/      # MySQL/MariaDB logs
+/var/log/postgresql/ # PostgreSQL logs
+
+# Application logs
+/var/log/            # Miscellaneous application logs
+```
+
+### Viewing Traditional Logs
+
+```bash
+# Display file contents
+cat /var/log/syslog
+less /var/log/syslog
+
+# Follow logs in real time
+tail -f /var/log/syslog
+tail -f /var/log/auth.log
+
+# View the last N lines
+tail -n 100 /var/log/syslog
+
+# View the first N lines
+head -n 50 /var/log/syslog
+
+# Count total lines
+wc -l /var/log/syslog
+```
+
+## 🔍 Log Analysis Tools
+
+### Searching with `grep`
+
+```bash
+# Search for a specific string
+grep "error" /var/log/syslog
+grep -i "failed" /var/log/auth.log  # Case-insensitive
+
+# Search across multiple files
+grep "nginx" /var/log/*.log
+
+# Show matching line numbers
+grep -n "error" /var/log/syslog
+
+# Show surrounding context lines
+grep -A 5 -B 5 "error" /var/log/syslog  # 5 lines before and after
+
+# Count matching lines
+grep -c "error" /var/log/syslog
+
+# Invert match (exclude lines)
+grep -v "info" /var/log/syslog
+
+# Search with extended regular expressions
+grep -E "error|warning|critical" /var/log/syslog
+```
+
+### Analyzing with `awk`
+
+```bash
+# Extract specific fields
+awk '{print $1, $2, $3}' /var/log/syslog
+
+# Count log entries per hour
+awk '{print $3}' /var/log/syslog | cut -d: -f1 | sort | uniq -c
+
+# Count client IPs in Apache access logs
+awk '{print $1}' /var/log/apache2/access.log | sort | uniq -c | sort -nr
+
+# Match logs in a specific time window
+awk '/Jan 15 10:/ {print}' /var/log/syslog
+
+# Compute average field value (example Apache column)
+awk '{sum+=$10; count++} END {print "Average:", sum/count}' /var/log/apache2/access.log
+```
+
+### Processing with `sed`
+
+```bash
+# Remove lines matching a pattern
+sed '/debug/d' /var/log/syslog
+
+# Replace text
+sed 's/error/ERROR/g' /var/log/syslog
+
+# Print a specific line range
+sed -n '100,200p' /var/log/syslog  # Lines 100 to 200
+
+# Delete blank lines
+sed '/^$/d' /var/log/syslog
+```
+
+## 📊 Log Rotation Management
+
+### `logrotate` Configuration
+
+```bash
+# View global logrotate configuration
+cat /etc/logrotate.conf
+
+# Inspect per-service rotation rules
+ls -la /etc/logrotate.d/
+cat /etc/logrotate.d/rsyslog
+
+# Run logrotate manually
+sudo logrotate /etc/logrotate.conf
+
+# Dry-run / debug mode
+sudo logrotate -d /etc/logrotate.conf
+
+# Force rotation for a specific config
+sudo logrotate -f /etc/logrotate.d/nginx
+```
+
+### Creating a Custom Rotation Policy
+
+```bash
+# Create a logrotate policy for your application
+sudo nano /etc/logrotate.d/myapp
+```
+
+```bash
+/var/log/myapp/*.log {
+    daily                   # Rotate daily
+    missingok               # Do not error if file is missing
+    rotate 30               # Keep 30 rotated archives
+    compress                # Compress old logs
+    delaycompress           # Compress on the next rotation cycle
+    notifempty              # Skip empty files
+    create 644 myapp myapp  # Permissions and ownership for new log files
+    postrotate
+        systemctl reload myapp
+    endscript
+}
+```
+
+### Managing the systemd Journal
+
+```bash
+# Check disk usage by journal logs
+journalctl --disk-usage
+
+# Vacuum logs by age
+sudo journalctl --vacuum-time=30d    # Keep last 30 days
+sudo journalctl --vacuum-time=1week  # Keep last week
+
+# Vacuum logs by size
+sudo journalctl --vacuum-size=100M   # Limit to 100 MB
+sudo journalctl --vacuum-size=1G     # Limit to 1 GB
+
+# Vacuum logs by file count
+sudo journalctl --vacuum-files=10    # Keep 10 archive files
+
+# Verify journal integrity
+sudo journalctl --verify
+```
+
+### Configuring Persistent Journals
+
+```bash
+# Edit journald configuration
+sudo nano /etc/systemd/journald.conf
+
+# Key options:
+Storage=persistent         # Persist logs across reboots
+Compress=yes               # Compress stored logs
+SystemMaxUse=500M          # Maximum disk usage
+SystemMaxFileSize=50M      # Maximum size per file
+MaxRetentionSec=1month     # Maximum retention period
+MaxFileSec=1week           # Maximum duration per file
+
+# Restart systemd-journald
+sudo systemctl restart systemd-journald
+```
+
+## 🔔 Log Monitoring and Alerting
+
+### Real-Time Log Monitoring
+
+```bash
+# Monitor multiple log files simultaneously
+multitail /var/log/syslog /var/log/auth.log
+
+# Install multitail
+sudo apt install multitail
+
+# Watch log output periodically
+watch "tail -n 20 /var/log/syslog"
+
+# Watch error counts
+watch "grep -c 'error' /var/log/syslog"
+```
+
+### Automated Monitoring Script
+
+```bash
+#!/bin/bash
+# /usr/local/bin/log-monitor.sh
+
+LOG_FILE="/var/log/syslog"
+ERROR_COUNT=$(grep -c "error" "$LOG_FILE")
+WARN_COUNT=$(grep -c "warning" "$LOG_FILE")
+
+# Send alert emails
+if [ "$ERROR_COUNT" -gt 10 ]; then
+    echo "High error count: $ERROR_COUNT" | mail -s "Log Alert" admin@example.com
+fi
+
+if [ "$WARN_COUNT" -gt 50 ]; then
+    echo "High warning count: $WARN_COUNT" | mail -s "Log Warning" admin@example.com
+fi
+
+# Record summary metrics
+echo "$(date): Errors: $ERROR_COUNT, Warnings: $WARN_COUNT" >> /var/log/log-stats.log
+```
+
+### Monitoring with Fail2ban
+
+```bash
+# Install Fail2ban
+sudo apt install fail2ban
+
+# Copy the default configuration
+sudo cp /etc/fail2ban/jail.conf /etc/fail2ban/jail.local
+sudo nano /etc/fail2ban/jail.local
+
+# Basic SSH protection configuration
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/auth.log
+maxretry = 3
+bantime = 3600
+findtime = 600
+
+# Enable and start Fail2ban
+sudo systemctl enable fail2ban
+sudo systemctl start fail2ban
+
+# Check status
+sudo fail2ban-client status
+sudo fail2ban-client status sshd
+```
+
+## 📈 Log Analysis and Reporting
+
+### Generating Daily Log Reports
+
+```bash
+#!/bin/bash
+# /usr/local/bin/log-report.sh
+
+REPORT_FILE="/tmp/log-report-$(date +%Y%m%d).txt"
+START_DATE=$(date -d "yesterday" +%Y-%m-%d)
+
+echo "Daily Log Report for $START_DATE" > "$REPORT_FILE"
+echo "=================================" >> "$REPORT_FILE"
+
+# SSH login summary
+echo -e "\nSSH Login Attempts:" >> "$REPORT_FILE"
+grep "$START_DATE" /var/log/auth.log | grep "sshd" | grep "Accepted" | wc -l >> "$REPORT_FILE"
+
+# Error count
+echo -e "\nError Count:" >> "$REPORT_FILE"
+grep "$START_DATE" /var/log/syslog | grep -i "error" | wc -l >> "$REPORT_FILE"
+
+# Most active IP addresses
+echo -e "\nTop IP Addresses:" >> "$REPORT_FILE"
+grep "$START_DATE" /var/log/auth.log | awk '{print $NF}' | sort | uniq -c | sort -nr | head -10 >> "$REPORT_FILE"
+
+# Mail the report
+mail -s "Daily Log Report" admin@example.com < "$REPORT_FILE"
+```
+
+### Specialized Log Analysis Tools
+
+```bash
+# Install GoAccess (Web log analyzer)
+sudo apt install goaccess
+
+# Analyze Apache logs
+goaccess /var/log/apache2/access.log -o report.html --log-format=COMBINED
+
+# Analyze Nginx logs
+goaccess /var/log/nginx/access.log -o report.html --log-format=COMBINED
+
+# Generate a live HTML report
+goaccess /var/log/nginx/access.log -o report.html --log-format=COMBINED --real-time-html
+```
+
+## 🔧 Log Optimization
+
+### Reducing Log Noise
+
+```bash
+# Configure rsyslog filtering
+sudo nano /etc/rsyslog.d/50-filter.conf
+
+# Drop specific noisy messages
+:msg, contains, "debug message" stop
+:msg, regex, "unnecessary.*pattern" stop
+
+# Restart rsyslog
+sudo systemctl restart rsyslog
+```
+
+### Journal Performance Tuning
+
+```bash
+# Edit journald performance settings
+sudo nano /etc/systemd/journald.conf
+
+# Rate limiting and storage caps
+RateLimitInterval=30s
+RateLimitBurst=10000
+SystemMaxUse=200M
+RuntimeMaxUse=100M
+SyncIntervalSec=5m
+
+# Restart systemd-journald
+sudo systemctl restart systemd-journald
+```
+
+### Remote Log Forwarding
+
+```bash
+# Configure rsyslog to forward logs to a remote server
+sudo nano /etc/rsyslog.conf
+
+# Forward all logs over TCP
+*.* @@log-server.example.com:514
+
+# Configure a receiver for incoming UDP logs
+$ModLoad imudp
+$UDPServerRun 514
+$UDPServerAddress 0.0.0.0
+
+# Restart rsyslog
+sudo systemctl restart rsyslog
+```
+
+## 🛠️ Analysis Scripts
+
+### Security Analysis Script
+
+```bash
+#!/bin/bash
+# /usr/local/bin/security-analysis.sh
+
+# Analyze failed SSH logins
+echo "Failed SSH Logins:"
+grep "Failed password" /var/log/auth.log | awk '{print $11}' | sort | uniq -c | sort -nr
+
+# Analyze sudo usage
+echo -e "\nSudo Usage:"
+grep "sudo:" /var/log/auth.log | awk '{print $5,$6}' | sort | uniq -c
+
+# Analyze user login sessions
+echo -e "\nUser Logins:"
+grep "session opened" /var/log/auth.log | awk '{print $11}' | sort | uniq -c
+
+# Check unusually large HTTP responses (>100 MB)
+echo -e "\nLarge File Access (>100MB):"
+awk '$10 > 104857600 {print $1, $7, $10}' /var/log/apache2/access.log
+```
+
+### Performance Analysis Script
+
+```bash
+#!/bin/bash
+# /usr/local/bin/performance-analysis.sh
+
+# Check slow queries (MySQL/MariaDB)
+echo "MySQL Slow Queries:"
+grep "Query_time" /var/log/mysql/mysql-slow.log | tail -10
+
+# Compute average response value (Apache log)
+echo -e "\nAverage Response Time:"
+awk '{sum+=$10; count++} END {print "Average:", sum/count "ms"}' /var/log/apache2/access.log
+
+# HTTP status code distribution
+echo -e "\nHTTP Status Codes:"
+awk '{print $9}' /var/log/apache2/access.log | sort | uniq -c | sort -nr
+
+# Most requested pages
+echo -e "\nTop Pages:"
+awk '{print $7}' /var/log/apache2/access.log | sort | uniq -c | sort -nr | head -10
+```
+
+## 📝 Best Practices
+
+### Log Management Strategy
+
+1. **Choose Appropriate Log Levels**: Avoid excessive debug logging in production
+2. **Rotate Logs Regularly**: Prevent disks from filling up
+3. **Centralize Log Collection**: Simplify auditing and correlation
+4. **Store Logs Securely**: Protect sensitive data in log files
+5. **Automate Analysis**: Detect anomalies promptly
+
+### Storage Optimization
+
+```bash
+# Compress logs older than 7 days
+find /var/log -name "*.log" -mtime +7 -exec gzip {} \;
+
+# Remove old temporary logs
+find /tmp -name "*.log" -mtime +1 -delete
+
+# Inspect log directory disk usage
+du -sh /var/log/*
+```
+
+### Security Recommendations
+
+```bash
+# Set restrictive permissions on sensitive logs
+sudo chmod 640 /var/log/auth.log
+sudo chown root:adm /var/log/auth.log  # Debian default with rsyslog (Ubuntu uses syslog:adm)
+
+# Back up important logs regularly
+rsync -av /var/log/ /backup/logs/
+
+# Prevent data remnants during rotation
+# Add shred options to logrotate configuration
+shredcycles 3
+```
+
+## Next Steps
+
+Now that you understand log management, continue with:
+
+1. [System Services](/en/administration/services) - Manage related system services
+2. [Network Configuration](/en/administration/network) - Network logging and troubleshooting
+3. [Performance Optimization](/en/troubleshooting/performance) - Log-driven performance tuning
+
+---
+
+**Done configuring log management?** [Continue to System Performance Monitoring →](/en/troubleshooting/performance)

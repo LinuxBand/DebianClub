@@ -1,0 +1,542 @@
+---
+title: "System Service Management"
+description: "Guide to managing system services on Debian 13, including systemd control, boot units, and scheduled tasks"
+---
+
+This guide explains how to manage system services on Debian 13, including `systemd` service control, startup unit management, and boot optimization.
+
+## 🔧 systemd Fundamentals
+
+### What Is systemd?
+
+`systemd` is the init system and service manager used by modern Linux distributions:
+
+- **PID 1**: The first userspace process started at boot
+- **Service Management**: Start, stop, restart, and reload services
+- **Dependency Handling**: Coordinates startup order and relationships between units
+- **Parallel Startup**: Speeds up system boot by starting independent units concurrently
+
+### Core systemd Tools
+
+```bash
+# Primary utilities
+systemctl        # Control services and units
+journalctl       # Inspect journal logs
+systemd-analyze  # Analyze boot and unit performance
+timedatectl      # Manage time and NTP sync
+hostnamectl      # Manage system hostname
+loginctl         # Manage user login sessions
+```
+
+## 🚀 Basic Service Operations
+
+### Checking Service Status
+
+```bash
+# List all service units
+systemctl list-units --type=service
+
+# List running services
+systemctl list-units --type=service --state=running
+
+# List failed services
+systemctl list-units --type=service --state=failed
+
+# Check status of specific services
+systemctl status nginx
+systemctl status ssh
+systemctl status NetworkManager  # Alias 'network-manager' may not exist on all setups
+```
+
+### Starting and Stopping Services
+
+```bash
+# Start a service
+sudo systemctl start nginx
+
+# Stop a service
+sudo systemctl stop nginx
+
+# Restart a service
+sudo systemctl restart nginx
+
+# Reload configuration without restarting
+sudo systemctl reload nginx
+
+# Reload if supported, otherwise restart
+sudo systemctl reload-or-restart nginx
+```
+
+### Enabling and Disabling Services
+
+```bash
+# Enable a service to start at boot
+sudo systemctl enable nginx
+
+# Disable a service from starting at boot
+sudo systemctl disable nginx
+
+# Check whether a service is enabled
+systemctl is-enabled nginx
+
+# Check whether a service is running
+systemctl is-active nginx
+
+# Enable and start in one step
+sudo systemctl enable --now nginx
+
+# Disable and stop in one step
+sudo systemctl disable --now nginx
+```
+
+## 📋 Common System Services
+
+### Networking Services
+
+```bash
+# NetworkManager
+systemctl status NetworkManager
+sudo systemctl restart NetworkManager
+
+# SSH service
+systemctl status ssh
+sudo systemctl enable ssh
+
+# Firewall service
+systemctl status ufw
+sudo systemctl enable ufw
+```
+
+### Time Synchronization
+
+```bash
+# NTP synchronization daemon
+systemctl status systemd-timesyncd
+sudo systemctl enable systemd-timesyncd
+
+# Check time sync status
+timedatectl status
+
+# Enable NTP synchronization
+sudo timedatectl set-ntp true
+```
+
+### Logging Service
+
+```bash
+# systemd journal daemon
+systemctl status systemd-journald
+
+# Check journal disk usage
+journalctl --disk-usage
+
+# Clean up old logs
+sudo journalctl --vacuum-time=30d
+sudo journalctl --vacuum-size=100M
+```
+
+### Power Management
+
+```bash
+# Login and power management daemon
+systemctl status systemd-logind
+
+# Sleep and suspend service
+systemctl status systemd-sleep
+
+# Disable suspend and hibernation if unneeded
+sudo systemctl mask sleep.target suspend.target hibernate.target hybrid-sleep.target
+```
+
+## 🔍 Advanced Service Management
+
+### Inspecting Service Details
+
+```bash
+# Display a unit file
+systemctl cat nginx
+
+# View dependencies required by a service
+systemctl list-dependencies nginx
+
+# View units that depend on this service
+systemctl list-dependencies nginx --reverse
+
+# Dump all unit properties and runtime metrics
+systemctl show nginx
+
+# View status with full process tree and unwrapped lines
+systemctl status nginx -l
+```
+
+### Unit File Directories
+
+```bash
+# System unit directories
+ls /etc/systemd/system/
+ls /lib/systemd/system/
+
+# User unit directory
+ls ~/.config/systemd/user/
+
+# Reload systemd manager configuration after edits
+sudo systemctl daemon-reload
+```
+
+### Creating a Custom Service
+
+Create a simple custom service unit:
+
+```bash
+# Create the unit file
+sudo nano /etc/systemd/system/my-app.service
+```
+
+**Unit file contents:**
+```ini
+[Unit]
+Description=My Application
+After=network.target
+
+[Service]
+Type=simple
+User=myuser
+WorkingDirectory=/home/myuser/myapp
+ExecStart=/home/myuser/myapp/start.sh
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**Enable and start the custom service:**
+```bash
+# Reload systemd configuration
+sudo systemctl daemon-reload
+
+# Enable at boot
+sudo systemctl enable my-app.service
+
+# Start immediately
+sudo systemctl start my-app.service
+
+# Check status
+systemctl status my-app.service
+```
+
+## ⏱️ Scheduled Task Management
+
+### systemd Timers
+
+`systemd` timers provide more flexible scheduling and logging than traditional `cron`:
+
+```bash
+# List all active timers
+systemctl list-timers
+
+# Check a built-in timer
+systemctl status apt-daily.timer
+
+# Create a service unit for the scheduled task
+sudo nano /etc/systemd/system/backup.service
+```
+
+**Service unit file:**
+```ini
+[Unit]
+Description=Daily Backup
+Wants=backup.timer
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/backup.sh
+
+[Install]
+WantedBy=multi-user.target
+```
+
+**Timer unit file:**
+```bash
+sudo nano /etc/systemd/system/backup.timer
+```
+
+```ini
+[Unit]
+Description=Daily Backup Timer
+Requires=backup.service
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+**Enable and start the timer:**
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable backup.timer
+sudo systemctl start backup.timer
+```
+
+### Traditional `cron` Service
+
+```bash
+# Install cron (if not already installed)
+sudo apt install cron
+
+# Enable and start cron
+sudo systemctl enable cron
+sudo systemctl start cron
+
+# Edit the current user's crontab
+crontab -e
+
+# View the current user's crontab
+crontab -l
+
+# Edit the system-wide crontab
+sudo nano /etc/crontab
+```
+
+## 🔧 Boot Optimization
+
+### Analyzing Boot Time
+
+```bash
+# Show total boot duration
+systemd-analyze
+
+# Show time breakdown per phase
+systemd-analyze time
+
+# List services ordered by startup time
+systemd-analyze blame
+
+# Trace the critical startup chain
+systemd-analyze critical-chain
+
+# Export a visual boot timeline SVG
+systemd-analyze plot > boot.svg
+```
+
+### Speeding Up Boot
+
+```bash
+# Disable unnecessary services
+sudo systemctl disable bluetooth        # If you do not use Bluetooth
+sudo systemctl disable cups             # If you do not use a printer
+sudo systemctl disable ModemManager     # If you do not use a cellular modem
+
+# List any failed units
+systemctl --failed
+
+# Mask services to prevent manual or dependency-triggered activation
+sudo systemctl mask bluetooth.service
+```
+
+### Dependency Tuning
+
+```bash
+# Inspect the dependency tree for the graphical target
+systemctl list-dependencies graphical.target
+
+# Reduce unnecessary ordering delays
+# Use drop-in overrides to trim unnecessary After= or Wants= dependencies
+```
+
+## 🔒 Security Configuration
+
+### Hardening Services
+
+```bash
+# Inspect existing sandboxing settings
+systemctl show nginx | grep -E "NoNewPrivileges|PrivateTmp|ProtectHome"
+
+# Create a systemd drop-in override
+sudo systemctl edit nginx
+```
+
+**Add hardening options:**
+```ini
+[Service]
+# Security hardening directives
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/log/nginx /var/lib/nginx
+```
+
+### Managing User Services
+
+```bash
+# Enable lingering so user services keep running after logout
+sudo loginctl enable-linger username
+
+# Control user-level services
+systemctl --user status
+systemctl --user enable my-user-service
+systemctl --user start my-user-service
+```
+
+## 📊 Monitoring and Logs
+
+### Service Monitoring
+
+```bash
+# Watch for failed services in real time
+watch -n 2 'systemctl list-units --type=service --state=failed'
+
+# Follow logs for a specific service
+journalctl -u nginx -f
+
+# View recent logs from the last hour
+journalctl -u nginx --since "1 hour ago"
+
+# View all logs for a service today
+journalctl -u nginx --since today --until now
+```
+
+### Resource Monitoring
+
+```bash
+# View service runtime status and memory usage
+systemctl status nginx -l
+
+# Monitor resource usage per control group (cgroup)
+systemd-cgtop
+
+# Apply resource limits via a drop-in override
+sudo systemctl edit nginx
+```
+
+**Add resource limits:**
+```ini
+[Service]
+MemoryMax=512M    # Replaces deprecated MemoryLimit on Debian 13 systemd
+CPUQuota=50%
+TasksMax=50
+```
+
+## 🔄 Backup and Restore
+
+### Backing Up Service Configuration
+
+```bash
+# Archive all custom systemd configurations
+sudo tar -czf systemd-backup.tar.gz /etc/systemd/
+
+# Back up a single unit file
+sudo cp /etc/systemd/system/nginx.service /backup/
+
+# Export all enabled unit names
+systemctl list-unit-files --state=enabled > enabled-services.txt
+```
+
+### Restoring Service Configuration
+
+```bash
+# Restore archived configuration files
+sudo tar -xzf systemd-backup.tar.gz -C /
+
+# Reload systemd manager configuration
+sudo systemctl daemon-reload
+
+# Re-enable previously enabled services
+while read service; do
+    sudo systemctl enable "$service"
+done < enabled-services.txt
+```
+
+## 🆘 Troubleshooting
+
+### Common Issues
+
+#### Service Fails to Start
+
+```bash
+# Check detailed status and logs
+systemctl status service-name -l
+journalctl -u service-name
+
+# Validate unit file syntax
+systemd-analyze verify /etc/systemd/system/service-name.service
+
+# Clear the failed state marker
+sudo systemctl reset-failed service-name
+```
+
+#### Dependency Issues
+
+```bash
+# Inspect unit dependencies
+systemctl list-dependencies service-name
+
+# Check for ordering cycles
+systemd-analyze verify
+
+# Start without starting dependencies (for debugging)
+sudo systemctl start service-name --no-deps
+```
+
+#### Permission Issues
+
+```bash
+# Check unit file permissions
+ls -la /etc/systemd/system/service-name.service
+
+# Fix permissions and ownership
+sudo chmod 644 /etc/systemd/system/service-name.service
+sudo chown root:root /etc/systemd/system/service-name.service
+```
+
+## 📝 Best Practices
+
+### Service Management Recommendations
+
+1. **Check regularly for failed services**
+   ```bash
+   systemctl --failed
+   ```
+
+2. **Monitor critical services**
+   ```bash
+   # Example monitoring script
+   #!/bin/bash
+   for service in nginx ssh NetworkManager; do
+       if ! systemctl is-active --quiet $service; then
+           echo "Warning: $service is not running"
+       fi
+   done
+   ```
+
+3. **Back up custom configurations**
+   ```bash
+   # Regularly back up systemd unit files
+   sudo rsync -av /etc/systemd/system/ /backup/systemd/
+   ```
+
+4. **Use template units**
+   ```bash
+   # Instantiate multiple services from one template unit
+   sudo cp /etc/systemd/system/app@.service /etc/systemd/system/
+   sudo systemctl enable app@instance1.service
+   sudo systemctl enable app@instance2.service
+   ```
+
+## Next Steps
+
+Now that you can manage system services, continue with:
+
+1. [Network Configuration](/en/administration/network) - Configure networking services
+2. [Firewall Configuration](/en/administration/firewall) - Configure firewall protection
+3. [Log Management](/en/administration/logs) - Master system log analysis
+
+---
+
+**Want to explore more system administration?** [Continue to Network Configuration →](/en/administration/network)

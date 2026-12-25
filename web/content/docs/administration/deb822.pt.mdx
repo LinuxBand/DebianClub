@@ -1,11 +1,11 @@
 ---
 title: "Formato de fonte deb822 (.sources)"
-description: "Guia do formato deb822/.sources: campos, fontes de terceiros e migração da sources.list clássica; o instalador 13.6 ainda grava sources.list de uma linha por padrão"
+description: "Guia do formato deb822/.sources: campos, fontes de terceiros e migração da sources.list clássica; o instalador do Debian 13 ainda grava sources.list de uma linha por padrão"
 ---
 <Verified date="2026-11-19" label="Verificado">APT 3.0.3</Verified>
 
 
-O formato **deb822** foi introduzido no Debian 12 e é totalmente suportado pelo APT 3.0 no Debian 13, mas é **opcional**: o instalador 13.6 ainda grava a `sources.list` clássica de uma linha. Ele usa a extensão `.sources` e descreve cada repositório em várias linhas «chave: valor», o que é mais claro com vários `Suites` e `Signed-By`.
+O formato **deb822** foi introduzido no Debian 12 e é totalmente suportado pelo APT 3.0 no Debian 13, mas é **opcional**: o instalador do Debian 13 ainda grava a `sources.list` clássica de uma linha. Ele usa a extensão `.sources` e descreve cada repositório em várias linhas «chave: valor», o que é mais claro com vários `Suites` e `Signed-By`.
 
 ## Formato tradicional vs formato deb822
 
@@ -107,7 +107,7 @@ Após modificar, execute `sudo apt update`.
 
 ## Resumo
 
-- O instalador do Debian 13.6 grava por padrão uma `sources.list` de uma linha; deb822 é opcional.
+- O instalador do Debian 13 grava por padrão uma `sources.list` de uma linha; deb822 é opcional.
 - Os componentes padrão são apenas `main non-free-firmware`; `trixie-backports` não é ativado por padrão.
 - Use `sudo apt modernize-sources` para migrar do formato antigo com um comando.
 - Ao adicionar repositórios de terceiros, use sempre `gpg --dearmor` para gerar um keyring e referencie-o explicitamente em `Signed-By` — não use mais `apt-key`.

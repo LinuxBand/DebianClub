@@ -105,9 +105,10 @@ sudo snap install intellij-idea-community --classic
 # 或专业版
 sudo snap install intellij-idea-ultimate --classic
 
-# 方法2：手动下载安装（请将 <version> 替换为官网最新版本号，例如 2026.2）
-wget https://download.jetbrains.com/idea/ideaIC-<version>.tar.gz
-tar -xzf ideaIC-<version>.tar.gz
+# 方法2：手动下载安装（请将 IDEA_VER 替换为官网最新版本号）
+IDEA_VER="2026.2"
+wget "https://download.jetbrains.com/idea/ideaIC-${IDEA_VER}.tar.gz"
+tar -xzf "ideaIC-${IDEA_VER}.tar.gz"
 sudo mv idea-IC-* /opt/intellij-idea
 sudo ln -s /opt/intellij-idea/bin/idea.sh /usr/local/bin/idea
 

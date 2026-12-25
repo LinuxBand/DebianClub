@@ -75,7 +75,8 @@ codex login
 # 当前会话生效
 export OPENAI_API_KEY='your-api-key-here'
 
-# 写入 Shell 配置以长期生效（请留意文件权限）
+# 写入 Shell 配置以长期生效（请留意权限，且勿纳入公开 dotfiles 同步）
+chmod 600 ~/.bashrc
 echo 'export OPENAI_API_KEY="your-api-key-here"' >> ~/.bashrc
 source ~/.bashrc
 ```

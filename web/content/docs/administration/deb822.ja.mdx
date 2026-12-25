@@ -1,11 +1,11 @@
 ---
 title: "deb822 ソース形式（.sources）"
-description: "deb822/.sources 形式のガイド。フィールド、サードパーティリポジトリ、従来の sources.list からの移行を解説。13.6 のインストーラーは既定で一行形式の sources.list を書き込みます。"
+description: "deb822/.sources 形式のガイド。フィールド、サードパーティリポジトリ、従来の sources.list からの移行を解説。Debian 13 のインストーラーは既定で一行形式の sources.list を書き込みます。"
 ---
 <Verified date="2026-11-19" label="実測確認済み">APT 3.0.3</Verified>
 
 
-**deb822** は Debian 12 で導入され、Debian 13 の APT 3.0 で完全にサポートされていますが、**任意**の形式です。13.6 のインストーラーは現在も従来の一行形式 `sources.list` を書き込みます。`.sources` 拡張子を使い、各リポジトリを複数行の「キー: 値」で記述するため、複数の `Suites` や `Signed-By` を使う場合に分かりやすくなります。
+**deb822** は Debian 12 で導入され、Debian 13 の APT 3.0 で完全にサポートされていますが、**任意**の形式です。Debian 13 のインストーラーは現在も従来の一行形式 `sources.list` を書き込みます。`.sources` 拡張子を使い、各リポジトリを複数行の「キー: 値」で記述するため、複数の `Suites` や `Signed-By` を使う場合に分かりやすくなります。
 
 ## 従来形式 vs deb822 形式
 
@@ -107,7 +107,7 @@ Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 
 ## まとめ
 
-- Debian 13.6 のインストーラーは既定で一行形式の `sources.list` を書き込みます。deb822 は任意です。
+- Debian 13 のインストーラーは既定で一行形式の `sources.list` を書き込みます。deb822 は任意です。
 - 既定のコンポーネントは `main non-free-firmware` のみで、`trixie-backports` は既定では有効になりません。
 - `sudo apt modernize-sources` で従来形式からワンクリック移行できます。
 - サードパーティリポジトリを追加する際は、常に `gpg --dearmor` でキーリングを生成し、`Signed-By` で明示的に参照してください。`apt-key` は使用しないでください。

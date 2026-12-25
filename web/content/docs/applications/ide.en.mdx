@@ -105,9 +105,10 @@ sudo snap install intellij-idea-community --classic
 # Or Ultimate edition
 sudo snap install intellij-idea-ultimate --classic
 
-# Method 2: Manual download (replace <version> with the latest official version, e.g. 2026.2)
-wget https://download.jetbrains.com/idea/ideaIC-<version>.tar.gz
-tar -xzf ideaIC-<version>.tar.gz
+# Method 2: Manual download (replace IDEA_VER with the latest official version)
+IDEA_VER="2026.2"
+wget "https://download.jetbrains.com/idea/ideaIC-${IDEA_VER}.tar.gz"
+tar -xzf "ideaIC-${IDEA_VER}.tar.gz"
 sudo mv idea-IC-* /opt/intellij-idea
 sudo ln -s /opt/intellij-idea/bin/idea.sh /usr/local/bin/idea
 

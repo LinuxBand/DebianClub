@@ -17,7 +17,14 @@ import { cn } from '@/lib/cn';
 // mobile behavior (title + search + sidebar trigger).
 export function DocsMegaHeader(props: ComponentProps<'header'>) {
   const pathname = usePathname();
-  const [value, setValue] = useState<string | null>(null);
+  const [menuState, setMenuState] = useState<{ pathname: string; value: string | null }>({
+    pathname,
+    value: null,
+  });
+  const value = menuState.pathname === pathname ? menuState.value : null;
+  const handleValueChange = (next: string | null) => {
+    setMenuState({ pathname, value: next });
+  };
   const listRef = useRef<HTMLUListElement>(null);
   const { navItems, slots, props: layoutProps } = useDocsLayout();
   const { nav } = layoutProps;
@@ -38,13 +45,14 @@ export function DocsMegaHeader(props: ComponentProps<'header'>) {
       )}
     >
       <NavigationMenu.Root
+        aria-label="Primary navigation"
         value={value}
-        onValueChange={setValue}
+        onValueChange={handleValueChange}
         className="flex h-full w-full flex-col"
       >
         <NavigationMenu.List
           ref={listRef}
-          render={<nav />}
+          render={<div />}
           className="flex h-(--fd-header-height) w-full items-center px-4"
         >
           {slots.navTitle && (
@@ -83,6 +91,7 @@ export function DocsMegaHeader(props: ComponentProps<'header'>) {
                 <li key={i} className="list-none">
                   {item.type === 'button' ? (
                     <NavigationMenu.Link
+                      closeOnClick
                       render={
                         <Link
                           href={item.url}
@@ -96,6 +105,7 @@ export function DocsMegaHeader(props: ComponentProps<'header'>) {
                     />
                   ) : (
                     <NavigationMenu.Link
+                      closeOnClick
                       render={
                         <Link
                           href={item.url}
@@ -185,6 +195,7 @@ function MegaNavItem({
             return (
               <NavigationMenu.Link
                 key={`${j}-${child.url}`}
+                closeOnClick
                 render={
                   <Link
                     href={child.url}
@@ -214,6 +225,7 @@ function MegaNavItem({
   return (
     <NavigationMenu.Item className="list-none">
       <NavigationMenu.Link
+        closeOnClick
         render={
           <Link
             href={item.url}

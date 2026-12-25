@@ -834,10 +834,50 @@ for (const fileCheck of headerRouteChecks) {
   }
 }
 
+function checkRedirectsArtifact(path) {
+  if (!existsSync(path) || !statSync(path).isFile()) {
+    fail(`missing ${path}`);
+    return;
+  }
+
+  const rules = readFileSync(path, 'utf8')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+
+  if (rules.length === 0) {
+    fail(`${path} contains no redirect rules`);
+    return;
+  }
+
+  for (const rule of rules) {
+    const parts = rule.split(/\s+/);
+    if (parts.length < 2 || !parts[0].startsWith('/') || !parts[1].startsWith('/')) {
+      fail(`${path} has invalid redirect rule: ${rule}`);
+      return;
+    }
+
+    const target = parts[1].replace(/\/+$/, '');
+    const candidates =
+      target === ''
+        ? [join('out', 'index.html')]
+        : [join('out', `${target.slice(1)}.html`), join('out', target.slice(1), 'index.html')];
+
+    if (!candidates.some((candidate) => existsSync(candidate) && statSync(candidate).isFile())) {
+      fail(`${path} target ${parts[1]} does not resolve to an exported HTML file (rule: ${rule})`);
+      return;
+    }
+  }
+
+  pass(`${path} contains ${rules.length} valid redirect rule(s)`);
+}
+
+checkRedirectsArtifact('out/_redirects');
+
 const searchDir = join('out', 'api', 'search');
 
 if (!existsSync(searchDir) || !statSync(searchDir).isDirectory()) {
-  fail(`missing split search index directory ${searchDir}`);
+  fail(`missing per-locale search index directory ${searchDir}`);
 } else {
   const entries = new Set(readdirSync(searchDir));
 

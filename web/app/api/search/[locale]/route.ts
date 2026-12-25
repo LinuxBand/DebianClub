@@ -34,31 +34,36 @@ function collectBreadcrumbs(
   return out;
 }
 
+async function buildSearchServer(locale: string) {
+  const tree = source.getPageTree(locale);
+  const breadcrumbs = collectBreadcrumbs(tree, [], new Map());
+  const pages = source.getPages(locale);
+  const indexes: AdvancedIndex[] = await Promise.all(
+    pages.map(async (page) => {
+      const structuredData =
+        typeof page.data.structuredData === 'function'
+          ? await page.data.structuredData()
+          : page.data.structuredData;
+      return {
+        id: page.url,
+        title: page.data.title,
+        description: page.data.description,
+        url: page.url,
+        structuredData,
+        breadcrumbs: breadcrumbs.get(page.url),
+      };
+    }),
+  );
+  return initAdvancedSearch({ indexes }) as SearchServer<Record<string, unknown>>;
+}
+
 async function getSearchServer(locale: string) {
+  if (process.env.NODE_ENV !== 'production') {
+    return buildSearchServer(locale);
+  }
   let promise = servers.get(locale);
   if (!promise) {
-    promise = (async () => {
-      const tree = source.getPageTree(locale);
-      const breadcrumbs = collectBreadcrumbs(tree, [], new Map());
-      const pages = source.getPages(locale);
-      const indexes: AdvancedIndex[] = await Promise.all(
-        pages.map(async (page) => {
-          const structuredData =
-            typeof page.data.structuredData === 'function'
-              ? await page.data.structuredData()
-              : page.data.structuredData;
-          return {
-            id: page.url,
-            title: page.data.title,
-            description: page.data.description,
-            url: page.url,
-            structuredData,
-            breadcrumbs: breadcrumbs.get(page.url),
-          };
-        }),
-      );
-      return initAdvancedSearch({ indexes }) as SearchServer<Record<string, unknown>>;
-    })();
+    promise = buildSearchServer(locale);
     servers.set(locale, promise);
     promise.catch(() => {
       if (servers.get(locale) === promise) {

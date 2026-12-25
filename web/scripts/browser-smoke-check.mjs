@@ -1209,21 +1209,14 @@ async function verifyMobileHomeMenuScroll(cdp, baseUrl) {
     await navigateTo(cdp, baseUrl, { waitForLoad: true });
     await waitFor(cdp, "document.querySelector('button[aria-label=\"Toggle Menu\"]') !== null", 'mobile menu toggle button');
 
-    await evaluate(
-      cdp,
-      `(() => {
-        const toggle = document.querySelector('button[aria-label="Toggle Menu"]');
-        if (!toggle) return false;
-        toggle.click();
-        return true;
-      })()`,
-    );
-
     await waitFor(
       cdp,
       `(() => {
         const panel = document.querySelector('#nd-nav > nav > div:nth-child(2)');
-        return Boolean(panel && panel.getAttribute('data-open') !== null && panel.clientHeight > 0);
+        if (panel && panel.getAttribute('data-open') !== null && panel.clientHeight > 0) return true;
+        const toggle = document.querySelector('button[aria-label="Toggle Menu"]');
+        if (toggle) toggle.click();
+        return false;
       })()`,
       'expanded mobile home menu panel',
     );
@@ -1263,6 +1256,64 @@ async function verifyMobileHomeMenuScroll(cdp, baseUrl) {
     assert(metrics.themeBottom !== null && metrics.themeBottom <= 667 + 2, 'bottom theme control should be reachable by scrolling the mobile menu panel', metrics);
 
     pass('mobile home menu caps height and scrolls to bottom controls');
+  } finally {
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+  }
+}
+
+async function verifyDocsMegaMenuClosesOnNavigate(cdp, baseUrl) {
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: 1280,
+    height: 800,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+
+  try {
+    const startUrl = new URL('/debian-13', baseUrl).toString();
+    await navigateTo(cdp, startUrl, { waitForLoad: true });
+    await waitFor(
+      cdp,
+      "document.querySelector('#nd-subnav button[aria-expanded]') !== null",
+      'docs mega menu trigger button',
+    );
+
+    await waitFor(
+      cdp,
+      `(() => {
+        const trigger = document.querySelector('#nd-subnav button[aria-expanded]');
+        if (!trigger) return false;
+        if (trigger.getAttribute('aria-expanded') === 'true') return true;
+        trigger.click();
+        return false;
+      })()`,
+      'open docs mega menu trigger',
+    );
+
+    const targetHref = await waitFor(
+      cdp,
+      `(() => {
+        const portalLinks = [...document.querySelectorAll('a[href^="/"]')].filter((a) => !a.closest('#nd-subnav') && !a.closest('#nd-sidebar') && !a.closest('#nd-page'));
+        const candidate = portalLinks.find((a) => a.getAttribute('href') && a.getAttribute('href') !== window.location.pathname);
+        if (!candidate) return false;
+        candidate.click();
+        return candidate.getAttribute('href');
+      })()`,
+      'docs mega menu card link click',
+    );
+
+    assert(typeof targetHref === 'string' && targetHref.startsWith('/'), 'docs mega menu should expose a navigable card link', { targetHref });
+
+    await waitFor(
+      cdp,
+      `(() => {
+        const trigger = document.querySelector('#nd-subnav button[aria-expanded="true"]');
+        return window.location.pathname === ${JSON.stringify(targetHref)} && !trigger;
+      })()`,
+      'docs mega menu closes after client navigation',
+    );
+
+    pass('docs mega menu closes after navigating via panel link');
   } finally {
     await cdp.send('Emulation.clearDeviceMetricsOverride');
   }
@@ -1315,6 +1366,7 @@ async function run() {
     await runCheck('English tool share links', cdp, () => verifyEnglishToolShareLinkPaths(cdp, baseUrl));
     await runCheck('fallback locale tool share links', cdp, () => verifyFallbackLocaleToolShareLinkPaths(cdp, baseUrl));
     await runCheck('mobile home menu scroll', cdp, () => verifyMobileHomeMenuScroll(cdp, baseUrl));
+    await runCheck('docs mega menu close on navigate', cdp, () => verifyDocsMegaMenuClosesOnNavigate(cdp, baseUrl));
   } catch (error) {
     fail(error instanceof Error ? error.message : String(error));
   } finally {

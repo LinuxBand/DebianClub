@@ -41,8 +41,8 @@ const DEBIAN_COMPONENTS = [
 // Note: Ubuntu uses codenames in the release field — "resolute" is 26.04 LTS,
 // so the claim maps codename → marketing version.
 const DISTRO_CLAIMS = [
-  { distro: 'fedora', pkg: 'kernel', label: 'Fedora', field: 'release', expect: '44', claim: 'Fedora 44' },
-  { distro: 'ubuntu', pkg: 'vim', label: 'Ubuntu', field: 'release', expect: 'resolute', claim: 'Ubuntu 26.04 LTS' },
+  { distro: 'fedora', pkg: 'kernel', label: 'Fedora', field: 'release', expect: '45', claim: 'Fedora 45' },
+  { distro: 'ubuntu', pkg: 'vim', queryRelease: 'resolute', label: 'Ubuntu', field: 'release', expect: 'resolute', claim: 'Ubuntu 26.04 LTS' },
   { distro: 'rhel', pkg: 'nodejs', label: 'RHEL', field: 'version', pattern: 'el10', claim: 'RHEL 10' },
 ];
 
@@ -60,13 +60,16 @@ function pass(message) {
   console.log(`[pkgseek-verify] OK   ${message}`);
 }
 
-async function fetchPackage(distro, pkg) {
+async function fetchPackage(distro, pkg, queryRelease) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 12000);
   try {
     // Keep the abort timer armed through the body read so a stalled stream
     // (headers sent, body never finishes) still aborts and falls back.
-    const res = await fetch(`${API}/${distro}/${pkg}`, {
+    const url = queryRelease
+      ? `${API}/${distro}/${pkg}?release=${encodeURIComponent(queryRelease)}`
+      : `${API}/${distro}/${pkg}`;
+    const res = await fetch(url, {
       signal: ctrl.signal,
       headers: { 'User-Agent': 'debian-club-release-gate' },
     });
@@ -83,13 +86,13 @@ async function fetchPackage(distro, pkg) {
 
 const QUERIES = [
   ...DEBIAN_COMPONENTS.map((c) => ({ key: `debian/${c.pkg}`, distro: 'debian', pkg: c.pkg })),
-  ...DISTRO_CLAIMS.map((c) => ({ key: `${c.distro}/${c.pkg}`, distro: c.distro, pkg: c.pkg })),
+  ...DISTRO_CLAIMS.map((c) => ({ key: `${c.distro}/${c.pkg}`, distro: c.distro, pkg: c.pkg, queryRelease: c.queryRelease })),
 ];
 
 async function getFacts() {
   try {
     const entries = await Promise.all(
-      QUERIES.map(async (q) => [q.key, await fetchPackage(q.distro, q.pkg)]),
+      QUERIES.map(async (q) => [q.key, await fetchPackage(q.distro, q.pkg, q.queryRelease)]),
     );
     const facts = Object.fromEntries(entries);
     writeFileSync(CACHE, `${JSON.stringify(facts, null, 2)}\n`);

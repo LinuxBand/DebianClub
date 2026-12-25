@@ -55,7 +55,7 @@ const EN: InfographicStrings = {
     lts: 'Long-term support (LTS)',
     planned: 'Planned',
     today: 'Today',
-    note: 'End dates for Debian 13 and 14 are estimates.',
+    note: 'Debian 14 release and support window are estimates (freeze begins 2027-03-15).',
   },
   boot: {
     title: 'Debian boot process',
@@ -95,7 +95,7 @@ const ZH: InfographicStrings = {
     lts: '长期支持 (LTS)',
     planned: '计划中',
     today: '今天',
-    note: 'Debian 13 与 14 的结束日期为预估值。',
+    note: 'Debian 14 的发布与支持窗口为预估值（冻结计划于 2027-03-15 启动）。',
   },
   boot: {
     title: 'Debian 启动流程',
@@ -131,7 +131,7 @@ export const INFOGRAPHIC_I18N: Record<string, InfographicStrings> = {
       lts: 'Langzeitunterstützung (LTS)',
       planned: 'Geplant',
       today: 'Heute',
-      note: 'Die Enddaten für Debian 13 und 14 sind Schätzungen.',
+      note: 'Veröffentlichungs- und Supportzeitraum von Debian 14 sind Schätzungen (Freeze ab 2027-03-15).',
     },
     boot: {
       title: 'Debian-Startvorgang',
@@ -152,7 +152,7 @@ export const INFOGRAPHIC_I18N: Record<string, InfographicStrings> = {
       lts: 'Soporte a largo plazo (LTS)',
       planned: 'Previsto',
       today: 'Hoy',
-      note: 'Las fechas de fin de Debian 13 y 14 son estimaciones.',
+      note: 'El lanzamiento y soporte de Debian 14 son estimaciones (congelación desde 2027-03-15).',
     },
     boot: {
       title: 'Proceso de arranque de Debian',
@@ -173,7 +173,7 @@ export const INFOGRAPHIC_I18N: Record<string, InfographicStrings> = {
       lts: 'Support à long terme (LTS)',
       planned: 'Prévu',
       today: "Aujourd'hui",
-      note: 'Les dates de fin pour Debian 13 et 14 sont des estimations.',
+      note: 'La sortie et le support de Debian 14 sont des estimations (gel dès le 2027-03-15).',
     },
     boot: {
       title: 'Processus de démarrage de Debian',
@@ -194,7 +194,7 @@ export const INFOGRAPHIC_I18N: Record<string, InfographicStrings> = {
       lts: '長期サポート (LTS)',
       planned: '予定',
       today: '現在',
-      note: 'Debian 13 と 14 の終了日は予測値です。',
+      note: 'Debian 14 のリリースとサポート期間は予測値です（フリーズは 2027-03-15 開始予定）。',
     },
     boot: {
       title: 'Debian の起動プロセス',
@@ -215,7 +215,7 @@ export const INFOGRAPHIC_I18N: Record<string, InfographicStrings> = {
       lts: '장기 지원(LTS)',
       planned: '예정',
       today: '오늘',
-      note: 'Debian 13 및 14의 종료일은 예상치입니다.',
+      note: 'Debian 14 출시 및 지원 기간은 예상치입니다(프리즈 2027-03-15 시작 예정).',
     },
     boot: {
       title: 'Debian 부팅 과정',
@@ -236,7 +236,7 @@ export const INFOGRAPHIC_I18N: Record<string, InfographicStrings> = {
       lts: 'Suporte de longo prazo (LTS)',
       planned: 'Planejado',
       today: 'Hoje',
-      note: 'As datas de término do Debian 13 e 14 são estimativas.',
+      note: 'O lançamento e a janela de suporte do Debian 14 são estimativas (congelamento em 2027-03-15).',
     },
     boot: {
       title: 'Processo de inicialização do Debian',

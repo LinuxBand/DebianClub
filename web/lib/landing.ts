@@ -513,6 +513,8 @@ export const releaseCodenames: { name: string; version: string }[] = [
   { name: 'bookworm', version: '12' },
   { name: 'trixie', version: '13' },
   { name: 'forky', version: '14' },
+  { name: 'duke', version: '15' },
+  { name: 'gabby', version: '16' },
 ];
 
 export function pickExtras(locale: string | undefined): LandingExtras {

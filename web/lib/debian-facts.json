@@ -1,8 +1,8 @@
 {
   "comment": "Single source of truth for Debian release facts. Updated by web/scripts/sync-debian-facts.mjs; verified by web/scripts/debian-facts-check.mjs and web/scripts/content-freshness-check.mjs.",
-  "generatedAt": "2026-12-24",
-  "reviewDate": "2026-11-21",
-  "reviewDueDate": "2027-02-19",
+  "generatedAt": "2026-12-25",
+  "reviewDate": "2026-12-25",
+  "reviewDueDate": "2027-03-25",
   "sources": {
     "releases": "https://www.debian.org/releases/",
     "archive": "https://deb.debian.org/debian/dists/{suite}/Release",

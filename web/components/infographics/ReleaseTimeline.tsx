@@ -4,7 +4,7 @@ import { useI18n } from 'fumadocs-ui/contexts/i18n';
 import { pickStrings } from '@/lib/infographics';
 import { localeKey } from './shared';
 
-// language-neutral data (decimal years). End dates for 13/14 are estimates.
+// language-neutral data (decimal years aligned with lib/debian-facts.json). Debian 14 dates are estimates.
 const A0 = 2021,
   A1 = 2031,
   PX0 = 168,
@@ -15,10 +15,10 @@ const x = (y: number) => PX0 + ((y - A0) / (A1 - A0)) * (PX1 - PX0);
 
 type Row = { v: string; code: string; rel: number; reg?: number; lts?: number; planned?: boolean };
 const DATA: Row[] = [
-  { v: 'Debian 14', code: 'Forky', rel: 2027.4, planned: true },
-  { v: 'Debian 13', code: 'Trixie', rel: 2025.6, reg: 2028.6, lts: 2030.6 },
-  { v: 'Debian 12', code: 'Bookworm', rel: 2023.45, reg: 2026.45, lts: 2028.45 },
-  { v: 'Debian 11', code: 'Bullseye', rel: 2021.6, reg: 2024.55, lts: 2026.6 },
+  { v: 'Debian 14', code: 'Forky', rel: 2027.55, planned: true },
+  { v: 'Debian 13', code: 'Trixie', rel: 2025.6, reg: 2028.61, lts: 2030.5 },
+  { v: 'Debian 12', code: 'Bookworm', rel: 2023.44, reg: 2026.53, lts: 2028.5 },
+  { v: 'Debian 11', code: 'Bullseye', rel: 2021.62, reg: 2024.62, lts: 2026.67 },
 ];
 
 const TICKS = [2021, 2023, 2025, 2027, 2029, 2031];
@@ -36,7 +36,7 @@ const border = 'var(--color-fd-border)';
 export function ReleaseTimeline() {
   const { locale } = useI18n();
   const t = pickStrings(localeKey(locale)).timeline;
-  const [today, setToday] = useState(2026.45);
+  const [today, setToday] = useState(2026.98);
   useEffect(() => {
     const d = new Date();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- clock must initialize after mount to keep SSR/client markup identical

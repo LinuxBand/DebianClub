@@ -1,6 +1,6 @@
 {
   "debian/linux-image-amd64": {
-    "version": "6.12.107-1",
+    "version": "6.12.117-1",
     "release": "trixie"
   },
   "debian/gnome-shell": {
@@ -28,27 +28,27 @@
     "release": "trixie"
   },
   "debian/nodejs": {
-    "version": "20.19.2+dfsg-1+deb13u2",
+    "version": "20.19.2+dfsg-1+deb13u3",
     "release": "trixie"
   },
   "debian/php8.4": {
-    "version": "8.4.24-1~deb13u1",
+    "version": "8.4.27-1~deb13u1",
     "release": "trixie"
   },
   "debian/openssl": {
-    "version": "3.5.7-1~deb13u2",
+    "version": "3.5.9-1~deb13u1",
     "release": "trixie"
   },
   "fedora/kernel": {
-    "version": "7.2.7-200.fc44",
-    "release": "44"
+    "version": "7.3.9-300.fc45",
+    "release": "45"
   },
   "ubuntu/vim": {
     "version": "2:9.1.2141-1ubuntu4",
     "release": "resolute"
   },
   "rhel/nodejs": {
-    "version": "1:22.23.1-2.el10_2",
-    "release": "10.2"
+    "version": "1:22.23.5-1.el10_3",
+    "release": "10.3"
   }
 }

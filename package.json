@@ -23,8 +23,8 @@
   ],
   "author": "Debian.Club",
   "license": "MIT",
-  "packageManager": "pnpm@9.15.9",
+  "packageManager": "pnpm@10.34.10",
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.15.0 || >=23.5.0"
   }
 }

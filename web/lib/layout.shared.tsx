@@ -15,7 +15,6 @@ export function baseOptions(locale = 'zh', navOnly = false): BaseLayoutProps {
     }
   }
   return {
-    i18n: true,
     nav: {
       title: appName,
     },

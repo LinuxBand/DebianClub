@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "node scripts/sync-links.mjs && next build && node scripts/split-search-index.mjs",
+    "build": "node scripts/sync-links.mjs && next build",
     "browser:check": "node scripts/browser-smoke-check.mjs",
     "freshness:check": "node scripts/content-freshness-check.mjs",
     "i18n:check": "node scripts/i18n-consistency-check.mjs",
@@ -14,37 +14,51 @@
     "pkgseek:check": "node scripts/pkgseek-verify.mjs",
     "smoke:check": "node scripts/smoke-check.mjs",
     "start": "serve out",
-    "types:check": "fumadocs-mdx && next typegen && tsc --noEmit",
+    "types:check": "next typegen && tsc --noEmit",
     "lint": "eslint .",
-    "postinstall": "fumadocs-mdx",
     "test": "node --test tests/*.test.ts",
     "i18n:status": "node scripts/i18n-status.mjs",
     "i18n:translate": "node scripts/translate-missing.mjs"
   },
   "dependencies": {
-    "@orama/orama": "^3.1.18",
-    "@orama/tokenizers": "^3.1.18",
+    "@base-ui/react": "^1.9.0",
     "@phosphor-icons/react": "^2.1.10",
-    "fumadocs-core": "16.10.5",
-    "fumadocs-mdx": "15.0.12",
-    "fumadocs-ui": "16.10.5",
-    "lucide-react": "^1.20.0",
-    "next": "16.2.9",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "tailwind-merge": "^3.6.0"
+    "fumadocs-core": "17.0.6",
+    "fumadocs-mdx": "16.1.6",
+    "fumadocs-ui": "17.0.6",
+    "lucide-react": "^1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/mdx": "^2.0.14",
     "@types/node": "^25.9.3",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.9",
-    "postcss": "^8.5.15",
-    "serve": "^14.2.6",
-    "tailwindcss": "^4.3.1",
-    "typescript": "^6.0.3"
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.5.3",
+    "postcss": "^8.5.35",
+    "serve": "^14.2.8",
+    "tailwindcss": "^4.3.5",
+    "typescript": "6.0.3"
+  },
+  "packageManager": "pnpm@10.34.10",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "sharp",
+      "@tailwindcss/oxide"
+    ],
+    "overrides": {
+      "brace-expansion@<2": ">=1.1.21",
+      "cross-spawn@^7": ">=7.1.1",
+      "fast-uri@^3": ">=3.1.9",
+      "semver@^6": ">=6.3.2",
+      "semver@^7": ">=7.8.6",
+      "source-map-js@^1": ">=1.2.2",
+      "zod@^4": ">=4.6.7"
+    }
   }
 }

@@ -41,7 +41,7 @@ export default async function Page({ params }: { params: PageParams }) {
   const page = source.getPage(slug, lang);
   if (!page) notFound();
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
   const canonical = abs(pageUrl(lang, slug));
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -81,7 +81,7 @@ export default async function Page({ params }: { params: PageParams }) {
       {...baseOptions(lang, true)}
       slots={{ header: DocsMegaHeader }}
     >
-      <DocsPage toc={page.data.toc} full={page.data.full}>
+      <DocsPage toc={toc} full={page.data.full}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
         <DocsTitle>{page.data.title}</DocsTitle>

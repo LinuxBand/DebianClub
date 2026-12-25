@@ -51,6 +51,8 @@ const toolHashRouteChecks = [
   '/en/tools#upgrade?current=bullseye&target=bookworm&exposure=internal',
 ];
 
+const searchIndexVersion = '2';
+
 const searchChecks = requiredLocales.map((locale) => {
   const zhContentCheck =
     locale === 'zh'
@@ -66,8 +68,20 @@ const searchChecks = requiredLocales.map((locale) => {
           requiredTerms: ['Debian Interactive Tools', 'DebianClub AI Skills'],
         }
       : {};
+  const fallbackContentCheck =
+    locale !== 'zh' && locale !== 'en'
+      ? {
+          requiredIds: [localeRoute(locale, 'tools')],
+        }
+      : {};
 
-  return { path: `/api/search/${locale}`, locale, ...zhContentCheck, ...enContentCheck };
+  return {
+    path: `/api/search/${locale}?v=${searchIndexVersion}`,
+    locale,
+    ...zhContentCheck,
+    ...enContentCheck,
+    ...fallbackContentCheck,
+  };
 });
 
 const textChecks = [
@@ -234,15 +248,34 @@ async function checkSearchShard({ path, locale, requiredIds = [], requiredTerms 
       return;
     }
 
-    const shard = payload?.data?.[locale];
-    if (payload?.type !== 'i18n' || !shard) {
-      fail(`${path} does not contain locale shard ${locale}`);
+    if (payload?.type !== 'advanced') {
+      fail(`${path} expected advanced zbsearch payload, got ${String(payload?.type ?? '<missing>')}`);
       return;
     }
 
+    const shard = payload;
+
     const ids = shard?.internalDocumentIDStore?.internalIdToId;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      fail(`${path} search shard has no indexed document IDs`);
+      return;
+    }
+
+    const nonDefaultLocales = requiredLocales.filter((item) => item !== 'zh');
+    const foreignId = ids.find((id) => {
+      if (typeof id !== 'string') return true;
+      if (locale === 'zh') {
+        return nonDefaultLocales.some((other) => id === `/${other}` || id.startsWith(`/${other}/`));
+      }
+      return !(id === `/${locale}` || id.startsWith(`/${locale}/`));
+    });
+    if (foreignId !== undefined) {
+      fail(`${path} search shard contains unexpected locale document ID ${String(foreignId)}`);
+      return;
+    }
+
     for (const id of requiredIds) {
-      if (!Array.isArray(ids) || !ids.includes(id)) {
+      if (!ids.includes(id)) {
         fail(`${path} search shard is missing ${id}`);
         return;
       }

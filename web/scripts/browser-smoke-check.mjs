@@ -1197,6 +1197,77 @@ async function verifyFallbackLocaleToolShareLinkPaths(cdp, baseUrl) {
   pass('Fallback locale tool share links keep localized paths');
 }
 
+async function verifyMobileHomeMenuScroll(cdp, baseUrl) {
+  await cdp.send('Emulation.setDeviceMetricsOverride', {
+    width: 375,
+    height: 667,
+    deviceScaleFactor: 2,
+    mobile: true,
+  });
+
+  try {
+    await navigateTo(cdp, baseUrl, { waitForLoad: true });
+    await waitFor(cdp, "document.querySelector('button[aria-label=\"Toggle Menu\"]') !== null", 'mobile menu toggle button');
+
+    await evaluate(
+      cdp,
+      `(() => {
+        const toggle = document.querySelector('button[aria-label="Toggle Menu"]');
+        if (!toggle) return false;
+        toggle.click();
+        return true;
+      })()`,
+    );
+
+    await waitFor(
+      cdp,
+      `(() => {
+        const panel = document.querySelector('#nd-nav > nav > div:nth-child(2)');
+        return Boolean(panel && panel.getAttribute('data-open') !== null && panel.clientHeight > 0);
+      })()`,
+      'expanded mobile home menu panel',
+    );
+
+    await sleep(450);
+
+    const metrics = await evaluate(
+      cdp,
+      `(() => {
+        const panel = document.querySelector('#nd-nav > nav > div:nth-child(2)');
+        if (!panel) return null;
+        const header = document.querySelector('#nd-nav');
+        const headerHeight = header ? header.getBoundingClientRect().height : 56;
+        const before = {
+          clientHeight: panel.clientHeight,
+          scrollHeight: panel.scrollHeight,
+          headerHeight,
+          overflowY: getComputedStyle(panel).overflowY,
+        };
+        panel.scrollTop = panel.scrollHeight;
+        const themeToggle = panel.querySelector('[data-theme-toggle]');
+        const themeRect = themeToggle ? themeToggle.getBoundingClientRect() : null;
+        return {
+          ...before,
+          scrollTop: panel.scrollTop,
+          themeBottom: themeRect ? themeRect.bottom : null,
+          themeTop: themeRect ? themeRect.top : null,
+          viewportHeight: window.innerHeight,
+        };
+      })()`,
+    );
+
+    assert(metrics !== null, 'mobile home menu panel not found', metrics);
+    assert(metrics.scrollHeight > metrics.clientHeight, 'mobile home menu should overflow vertically for scrolling', metrics);
+    assert(metrics.clientHeight <= 667 - 56 + 2, 'mobile home menu panel height should be capped to viewport minus header', metrics);
+    assert(metrics.overflowY === 'auto' || metrics.overflowY === 'scroll', 'mobile home menu panel should allow vertical scrolling', metrics);
+    assert(metrics.themeBottom !== null && metrics.themeBottom <= 667 + 2, 'bottom theme control should be reachable by scrolling the mobile menu panel', metrics);
+
+    pass('mobile home menu caps height and scrolls to bottom controls');
+  } finally {
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+  }
+}
+
 async function run() {
   let baseUrl;
   try {
@@ -1243,6 +1314,7 @@ async function run() {
     await runCheck('upgrade share link', cdp, () => verifyUpgradeShareLink(cdp, baseUrl));
     await runCheck('English tool share links', cdp, () => verifyEnglishToolShareLinkPaths(cdp, baseUrl));
     await runCheck('fallback locale tool share links', cdp, () => verifyFallbackLocaleToolShareLinkPaths(cdp, baseUrl));
+    await runCheck('mobile home menu scroll', cdp, () => verifyMobileHomeMenuScroll(cdp, baseUrl));
   } catch (error) {
     fail(error instanceof Error ? error.message : String(error));
   } finally {

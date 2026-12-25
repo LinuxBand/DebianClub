@@ -7,7 +7,7 @@ Debian.Club 的站点应用：基于 [Next.js](https://nextjs.org/)（静态导�
 
 ```bash
 pnpm dev              # 本地开发（http://localhost:3000）
-pnpm build            # 生产构建（同步友情链接 → next build → 拆分搜索索引）
+pnpm build            # 生产构建（同步友情链接 → next build → 生成多语言搜索索引）
 pnpm start            # 预览静态产物（serve out）
 pnpm types:check      # MDX + 路由 + TypeScript 类型检查
 pnpm facts:sync       # 刷新 Debian 版本事实、云镜像构建 ID 和 Docker 官方 tag
@@ -23,7 +23,7 @@ pnpm browser:check    # 浏览器端冒烟检查
 | --- | --- |
 | `app/[[...segments]]` | 中文（默认语言）所有页面的 catch-all 路由（首页 + 文档页） |
 | `app/[lang]/(docs)` | 其他 7 种语言的文档路由 |
-| `app/api/search/route.ts` | 搜索 Route Handler |
+| `app/api/search/[locale]/route.ts` | 按语言静态导出的搜索 Route Handler |
 | `content/docs/` | 全部文档内容（8 种语言；中文为无后缀主版本） |
 | `lib/` | 站点配置、内容加载（`lib/source.ts`） |
 | `scripts/` | 构建与发布门禁脚本（同步友情链接、搜索索引拆分、各类检查） |

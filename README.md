@@ -28,7 +28,7 @@ Debian.Club 是一个专为 Debian 初学者设计的多语言教程网站，使
 
 ### 环境要求
 
-- Node.js 20+（Cloudflare Pages 构建使用 Node 24，见 [web/DEPLOY.md](./web/DEPLOY.md)）
+- Node.js 22.15+ / 23.5+（推荐与 Cloudflare Pages 构建一致的 Node 24，见 [web/DEPLOY.md](./web/DEPLOY.md)）
 - pnpm
 
 ### 安装依赖
